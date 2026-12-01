@@ -1,8 +1,7 @@
-import { describe, expect, test } from "bun:test"
-
 import { errorFromDetails, failure } from "@semantic-explorer/chatgpt/errors"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, test } from "vitest"
 import { createStore } from "zustand/vanilla"
 
 import { App } from "./app"

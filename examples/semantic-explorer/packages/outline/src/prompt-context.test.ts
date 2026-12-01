@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { COMPACT_STUB_CHARS } from "./block-line.ts"
 import type { Block } from "./block.ts"

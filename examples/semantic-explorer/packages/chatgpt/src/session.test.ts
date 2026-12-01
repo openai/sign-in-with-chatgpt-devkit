@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createMemoryCredentialStore } from "./credential-store.ts"
 import type { Credentials, CredentialStore, Identity } from "./credential-store.ts"

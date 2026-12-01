@@ -1,3 +1,4 @@
+import type { Locator, Page } from "playwright"
 /**
  * R5 with a live ChatGPT sign-in, on the essay, Wikipedia and docs fixtures: clicking a section or
  * one of its points in the panel scrolls the page so the row's first block is on screen (the first
@@ -8,9 +9,7 @@
  * Spends one outline per fixture and the points of one section per fixture; every other step
  * reuses the cached outline. Skipped when there is no sign-in to use.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Locator, Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest } from "../src/messages"
@@ -64,7 +63,7 @@ const outlined = new Map<FixtureName, Outlined>()
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "scroll: skipping. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "scroll: skipping. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 
@@ -140,7 +139,7 @@ const probeRows = (rows: readonly MovementRow[]): MovementRow[] => {
 
 describe.skipIf(live === null)("scroll (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
+    server = await startFixtureServer()
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createCompactParser } from "./compact-parser.ts"
 import type { CompactEvent, CompactRepair } from "./compact-parser.ts"

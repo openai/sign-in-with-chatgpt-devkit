@@ -1,5 +1,6 @@
-import { describe, expect, test } from "bun:test"
 import { getEventListeners } from "node:events"
+
+import { describe, expect, test } from "vitest"
 
 import { createLimiter } from "./limiter"
 import type { Release } from "./limiter"

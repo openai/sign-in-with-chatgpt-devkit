@@ -20,32 +20,9 @@ Prefer downloading the prebuilt zip from GitHub Releases unless the user wants t
 
 ### Option B: Build from source
 
-1. **Check toolchain (`mise` or `bun`).**
-   - Preferred: if `mise` is installed, run:
-     ```sh
-     mise trust && mise install
-     ```
-     This installs the pinned versions from `mise.toml` (`bun` 1.4.5, `just` 1.59, `node` 24).
-   - If `mise` is not installed and `bun` (>= 1.4) is already available, you can use `bun` directly without `mise` or `just`.
-   - If neither `mise` nor `bun` is installed, install `mise` (`https://mise.jdx.dev`) or `bun` (`https://bun.sh`) first, or ask the user which they prefer.
-
-2. **Install dependencies.**
-
-   ```sh
-   bun install
-   ```
-
-   (If `mise` is not activated in the shell, prefix commands with `mise exec --`.)
-
-3. **Build the extension.**
-
-   ```sh
-   just build
-   # or without just:
-   bun run build
-   ```
-
-   This outputs the unpacked Chrome extension to `apps/extension/dist/`. Verify `apps/extension/dist/manifest.json` exists.
+1. **Check the toolchain.** Use Node.js 22.12 or later and npm.
+2. **Install dependencies.** Run `npm ci` from the DevKit root.
+3. **Build the extension.** Run `npm run build -w @semantic-explorer/extension` from the DevKit root. The extension builds to `examples/semantic-explorer/apps/extension/dist/`.
 
 4. **Hand off the Chrome load step to the user.** Chrome does not allow loading unpacked extensions via CLI into a user's regular profile. Tell the user the exact absolute path to the unzipped release folder (or `<repo>/apps/extension/dist` when building from source) and give them these steps:
    1. Open `chrome://extensions` in Chrome (version 120 or later).
@@ -53,11 +30,11 @@ Prefer downloading the prebuilt zip from GitHub Releases unless the user wants t
    3. Click **Load unpacked** and select that directory.
    4. Pin **Semantic Explorer** to the toolbar, open any web page, click the extension icon, and click **Sign in with ChatGPT**.
 
-5. **After any code change**, rebuild (`bun run build`) and remind the user to click the reload icon for **Semantic Explorer** on `chrome://extensions`.
+5. **After any code change**, rebuild (`npm run build`) and remind the user to click the reload icon for **Semantic Explorer** on `chrome://extensions`.
 
 ## Repository layout
 
-Bun monorepo (`package.json` workspaces: `apps/*`, `packages/*`):
+DevKit npm workspaces under this directory:
 
 - `apps/extension` — Chrome MV3 extension built with Vite (`vite-plugin-web-extension`), React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives), Zustand, and `@headless-tree/react`.
   - `src/background.ts` — MV3 service worker (OAuth sign-in/sign-out, token refresh, click recording, account data cleanup).
@@ -72,31 +49,33 @@ Bun monorepo (`package.json` workspaces: `apps/*`, `packages/*`):
 
 ## Commands
 
-| Task | With `just` | Direct `bun` | Spends ChatGPT usage? |
+Run the direct commands from `examples/semantic-explorer` unless a different directory is specified.
+
+| Task | With `just` | Direct npm command | Spends ChatGPT usage? |
 | --- | --- | --- | --- |
-| Build extension | `just build` | `bun run build` | No |
-| Watch & rebuild | `just dev` | `bun run --filter '@semantic-explorer/extension' dev` | No |
+| Build extension | `just build` | `npm run build` | No |
+| Watch & rebuild | `just dev` | `npm run dev -w @semantic-explorer/extension` | No |
 | Package zip | `just package` | Build then zip `apps/extension/dist` | No |
-| Format & autofix | `just fmt` | `bunx ultracite fix` | No |
-| Lint check | — | `bunx ultracite check` (or `bunx oxlint`) | No |
-| Typecheck all workspaces | `just typecheck` | `bun run typecheck` | No |
-| Unit tests (all workspaces) | `just test` | `bun run test` | No |
-| Full local check | `just check` | `bunx ultracite fix && bunx ultracite check && bun run typecheck && bun run test` | No |
-| Browser E2E tests | `just e2e` | `bun run build && bun run --filter '@semantic-explorer/extension' e2e` | Only if signed in |
-| Speed benchmark | `just bench` | `bun run build && bun run --filter '@semantic-explorer/extension' bench` | Yes |
+| Format & autofix | `just fmt` | `npx ultracite fix` | No |
+| Lint check | — | `npx ultracite check` (or `npx oxlint`) | No |
+| Typecheck all workspaces | `just typecheck` | `npm run typecheck` | No |
+| Unit tests (all workspaces) | `just test` | `npm test` | No |
+| Full local check | `just check` | `npx ultracite fix && npx ultracite check && npm run typecheck && npm test` | No |
+| Browser E2E tests | `just e2e` | `npm run build && npm run e2e -w @semantic-explorer/extension` | Only if signed in |
+| Speed benchmark | `just bench` | `npm run build && npm run bench -w @semantic-explorer/extension` | Yes |
 
 ### E2E browser setup (optional)
 
-Playwright's Chromium is not installed by `bun install`. Install once before running E2E tests:
+Playwright's Chromium is not installed by `npm ci`. Install once before running E2E tests:
 
 ```sh
-cd apps/extension && bunx playwright install chromium
+cd apps/extension && npx playwright install chromium
 ```
 
 - Without a saved terminal sign-in, E2E runs offline suites only.
 - To run live-model E2E suites or benchmarks (spends the user's ChatGPT plan usage — ask before running):
   ```sh
-  cd apps/extension && bun e2e/sign-in.ts
+  cd apps/extension && npm run sign-in
   ```
 - Useful env vars: `OSZ_SPEED=default`, `OSZ_LIVE=1`, `OSZ_OUT_DIR=PATH` (relative to `apps/extension`).
 
@@ -106,4 +85,4 @@ cd apps/extension && bunx playwright install chromium
 - **No hardcoded model options:** Never hardcode model slugs, reasoning efforts, or service tiers. Everything comes from the signed-in account's `/models` list.
 - **Account-scoped data:** Anything tied to the signed-in account (outline cache, cached model list, cumulative token usage in `usage-storage.ts`, tab trails) must be keyed/checked against `accountId` and cleared in `clearAccountData` (`apps/extension/src/background.ts`) on sign-out.
 - **Model requests:** Always set `store: false`. Every completed stream event reports `TokenUsage` (`inputTokens`, `cachedInputTokens`, `outputTokens`) which `controller.ts` records via `recordUsage`.
-- **Verification before finishing:** Run `bunx ultracite check`, `bun run typecheck`, `bun run test`, and `bun run build`.
+- **Verification before finishing:** Run `npx ultracite check`, `npm run typecheck`, `npm test`, and `npm run build`.

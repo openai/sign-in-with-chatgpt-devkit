@@ -1,6 +1,5 @@
-import { expect, test } from "bun:test"
-
 import type { Block } from "@semantic-explorer/outline/block"
+import { expect, test } from "vitest"
 
 import type { ContentEvent, InlineIntent, InlineResponse, InlineSnapshot } from "../messages"
 import type { InlineActions, InlineTransport } from "./inline-bridge"

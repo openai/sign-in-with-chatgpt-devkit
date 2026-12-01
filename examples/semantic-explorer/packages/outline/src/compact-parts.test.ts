@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import type { Block } from "./block.ts"
 import { DEFAULT_COMPACT_PART_WORDS, MAX_COMPACT_PARTS, planCompactParts } from "./compact-parts.ts"

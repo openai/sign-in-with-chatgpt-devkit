@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { expect, test } from "vitest"
 
 import type { Block } from "./block.ts"
 import { splitAtHeadings } from "./section-split.ts"

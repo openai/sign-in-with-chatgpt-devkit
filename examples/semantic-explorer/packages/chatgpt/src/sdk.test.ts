@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import type { OpenAI } from "openai"
+import { describe, expect, test } from "vitest"
 
 import { createMemoryCredentialStore } from "./credential-store.ts"
 import type { Credentials } from "./credential-store.ts"
@@ -678,7 +677,7 @@ describe("createSDK in a hostile environment", () => {
       expect(request?.headers.has("x-injected")).toBe(false)
       expect(request?.headers.has("openai-organization")).toBe(false)
       expect(request?.headers.has("openai-project")).toBe(false)
-      expect(request?.headers.get("user-agent")).toStartWith("OpenAI/JS ")
+      expect(request?.headers.get("user-agent")?.startsWith("OpenAI/JS ")).toBe(true)
     } finally {
       Object.assign(process.env, before)
     }

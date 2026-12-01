@@ -1,7 +1,6 @@
-import { describe, expect, test } from "bun:test"
-
 import { errorFromDetails, failure } from "@semantic-explorer/chatgpt/errors"
 import type { ChatGPTError } from "@semantic-explorer/chatgpt/errors"
+import { describe, expect, test } from "vitest"
 
 import { errorActions, errorActionsNow, errorCopy, panelStatus, runStateAfter } from "./status"
 import type { CallEnded } from "./status"

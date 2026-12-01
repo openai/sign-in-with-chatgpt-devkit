@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createGistParser } from "./gist-parser.ts"
 import { chunkings } from "./seeded-chunks.ts"

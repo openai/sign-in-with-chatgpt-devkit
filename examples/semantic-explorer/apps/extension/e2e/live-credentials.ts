@@ -25,7 +25,7 @@ export const credentialsForTest = (saved: Credentials, now: number): Credentials
   saved.expiresAt - now < MIN_LIFETIME_MS ? null : { ...saved, refreshToken: null }
 
 /**
- * Loads the live sign-in the terminal command saved (`bun e2e/sign-in.ts`), or null when there is none
+ * Loads the live sign-in the terminal command saved (`npm run sign-in`), or null when there is none
  * to use: signed out, the saved file unreachable, or a token about to expire. The file is read
  * again on every call, so load right before installing. `currentCredentials` extends a token that
  * is running low through the file's own session before returning; nothing here refreshes.

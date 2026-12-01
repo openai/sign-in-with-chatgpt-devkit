@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { createMemoryCredentialStore } from "@semantic-explorer/chatgpt/credential-store"
 import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
@@ -11,6 +11,7 @@ import {
 } from "@semantic-explorer/chatgpt/testing"
 import type { RecordedRequest } from "@semantic-explorer/chatgpt/testing"
 import { z } from "@semantic-explorer/chatgpt/zod"
+import { describe, expect, test } from "vitest"
 
 import type { ModelRequest, ModelStreamEvent } from "./model-stream"
 import { createSDKStream } from "./sdk-stream"
@@ -257,12 +258,12 @@ describe("createSDKStream", () => {
     )
     const controller = new AbortController()
     const events = Array.fromAsync(stream(BLOCK_REQUEST, controller.signal, () => null))
-    await Bun.sleep(5)
+    await sleep(5)
     controller.abort()
     expect(await events).toMatchObject([{ error: { kind: "cancelled" }, type: "error" }])
     // The refresh finishing later does not send the request after all.
     stalled.resolve({ ok: true, value: "late-token" })
-    await Bun.sleep(5)
+    await sleep(5)
     expect(service.requests).toEqual([])
   })
 

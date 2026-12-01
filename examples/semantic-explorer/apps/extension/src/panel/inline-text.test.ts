@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, test } from "vitest"
 
 import { withInlineCode } from "./inline-text"
 

@@ -1,11 +1,10 @@
+import { verifyOutline } from "@semantic-explorer/outline/verify"
+import type { Page } from "playwright"
 /**
  * Runs the content script against live pages on paulgraham.com, whose hand-written markup the
  * offline fixtures imitate. Needs the network, so it is skipped unless OSZ_LIVE=1.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import { verifyOutline } from "@semantic-explorer/outline/verify"
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest, scrollToRequest } from "../src/messages"
@@ -171,7 +170,7 @@ const OUTLINE_RULES = new Set([
 const credentials = process.env.OSZ_LIVE === "1" ? await loadLiveCredentials() : null
 if (process.env.OSZ_LIVE === "1" && credentials === null) {
   console.log(
-    "live-pages: skipping the panel tests. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "live-pages: skipping the panel tests. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 

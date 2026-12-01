@@ -12,6 +12,14 @@ const entries = Object.entries(lock.packages).sort(compare);
 const noticeFiles = new Map();
 const noticeSections = [];
 
+// Both Headless Tree tarballs omit the shared MIT text at their published gitHead.
+// https://github.com/lukasbach/headless-tree/blob/800f3a95b816af41dfa906d06e40e477da8e0345/LICENSE
+const headlessTreeLicense = 'assets/licenses/headless-tree-1.8.1-MIT.txt';
+const upstreamLicenseFiles = new Map([
+  ['@headless-tree/core@1.8.1', headlessTreeLicense],
+  ['@headless-tree/react@1.8.1', headlessTreeLicense],
+]);
+
 // The non-dev lockfile entries are the workspace runtime dependency closure.
 // Vite can emit runtime helpers; retain its complete upstream notice file too.
 // Electron's package licence is recorded separately from its binary licences.
@@ -30,14 +38,18 @@ for (const [path, entry] of entries) {
   }
   const filenames = (await readdir(directory, { withFileTypes: true }))
     .filter((file) => file.isFile() && /^(licen[cs]e|notice|copying)([.-]|$)/i.test(file.name))
-    .map((file) => file.name).sort();
-  if (!filenames.length) throw new Error(`No top-level licence/notice file found for ${path}; review it before release.`);
+    .map((file) => `${path}/${file.name}`).sort();
+  if (!filenames.length) {
+    const upstream = upstreamLicenseFiles.get(`${pkg.name}@${entry.version}`);
+    if (!upstream) throw new Error(`No top-level licence/notice file found for ${path}; review it before release.`);
+    filenames.push(upstream);
+  }
   const files = [];
   const body = [];
   for (const filename of filenames) {
-    const content = await readFile(new URL(filename, directory));
-    files.push({ path: `${path}/${filename}`, sha256: sha256(content) });
-    body.push(`### ${filename}\n\n\`\`\`text\n${content.toString('utf8').trimEnd()}\n\`\`\``);
+    const content = await readFile(new URL(filename, root));
+    files.push({ path: filename, sha256: sha256(content) });
+    body.push(`### ${filename.split('/').at(-1)}\n\n\`\`\`text\n${content.toString('utf8').trimEnd()}\n\`\`\``);
   }
   noticeFiles.set(path, files);
   const repository = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;

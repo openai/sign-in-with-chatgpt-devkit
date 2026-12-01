@@ -1,12 +1,11 @@
+import type { Page } from "playwright"
 /**
  * A click's outline waits for content that is not there yet: a bot check that passes by loading
  * the page again or by replacing itself in place, an app shell that renders its article seconds
  * after load, and a page that is simply short. Free: model calls are answered with canned text by
  * the test, and every other request off the fixture server is aborted.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import { extractRequest } from "../src/messages"
 import type { ExtensionBrowser } from "./browser"
@@ -52,7 +51,7 @@ const cannedAnswer = (body: string): string => {
 }
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({ allowedOrigins: [new URL(server.baseURL).origin] })
   await signInFake(browser)
   // Routes added later run first, so these answer before the launch's catch-all aborts them.

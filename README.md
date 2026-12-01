@@ -28,6 +28,10 @@ Use `@siwc/local` in your app's local Node.js process for sign-in and API reques
 | [`examples/paste-perfect`](examples/paste-perfect) | An example native macOS app that uses Sign in with ChatGPT to transform copied text and paste the result into another app, with an Electron settings dashboard. |
 | [`examples/semantic-explorer`](examples/semantic-explorer) | A Chrome extension that uses Sign in with ChatGPT to outline web pages and explore related sources. |
 
+## Running the Semantic Explorer Chrome extension
+
+From the DevKit root, run `npm ci` and then `npm run build -w @semantic-explorer/extension`. In Chrome, open `chrome://extensions`, enable **Developer mode**, and load `examples/semantic-explorer/apps/extension/dist` as an unpacked extension. See the [Semantic Explorer README](examples/semantic-explorer) for sign-in and usage.
+
 ## Running the example Paste Perfect app with Sign in with ChatGPT
 
 Requires macOS 14 or later, Node.js 22.12 or later, and Xcode Command Line Tools.
@@ -63,7 +67,7 @@ Open the local URL printed in your terminal.
 
 ## Licence
 
-OpenAI-authored code and documentation are licensed under the [Sign-in with ChatGPT DevKit Noncommercial License v1.0](LICENSE). Third-party fonts and dependencies retain their own licences; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [dependency inventory](docs/dependency-inventory.json). OpenAI trademarks remain subject to the [OpenAI brand guidelines](https://openai.com/brand/).
+OpenAI-authored code and documentation are licensed under the [Sign-in with ChatGPT DevKit Noncommercial License v1.0](LICENSE). Third-party fonts and dependencies retain their own licences; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [dependency inventory](docs/dependency-inventory.json). OpenAI trademarks remain subject to the [OpenAI brand guidelines](https://openai.com/brand/). Semantic Explorer retains its [MIT License](examples/semantic-explorer/LICENSE).
 
 Bundled Inter and Open Sans fonts include their licence files. SF Pro uses the system font on Apple platforms and falls back on other platforms.
 

@@ -1,7 +1,11 @@
-import { afterAll, describe, expect, test } from "bun:test"
-import { chmod, mkdtemp, readdir, rm, stat } from "node:fs/promises"
+import { execFile, spawn } from "node:child_process"
+import { once } from "node:events"
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
+import { get } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
+import { promisify } from "node:util"
 
 import type { Credentials } from "@semantic-explorer/chatgpt/credential-store"
 import {
@@ -13,8 +17,10 @@ import {
   valueOf,
 } from "@semantic-explorer/chatgpt/testing"
 import type { RecordedRequest } from "@semantic-explorer/chatgpt/testing"
+import { afterAll, describe, expect, test } from "vitest"
 
 import { createFileStorageArea, currentCredentials, openCredentialFile } from "./credential-file.ts"
+import { startLoopbackServer } from "./loopback-server.ts"
 import { runCommand } from "./sign-in.ts"
 
 const NOW_MS = 1_800_000_000_000
@@ -125,7 +131,7 @@ const run = async (
   return { browser, code, output: lines.join("\n"), service }
 }
 
-const readFileJSON = async (filePath: string) => JSON.parse(await Bun.file(filePath).text())
+const readFileJSON = async (filePath: string) => JSON.parse(await readFile(filePath, "utf-8"))
 
 const SIGNED_IN: Credentials = {
   accessToken: "access-1",
@@ -332,13 +338,21 @@ describe("sign-in", () => {
       const callback = `${authorization.searchParams.get("redirect_uri")}?${new URLSearchParams(
         approving(authorization.searchParams).map(([name, value]) => [name, value])
       )}`
+      const statusWithHost = async (host: string): Promise<number | undefined> => {
+        const request = get(callback, { headers: { host } })
+        const [response] = await once(request, "response")
+        response.resume()
+        return response.statusCode
+      }
       const strays = await Promise.all([
-        fetch(callback.replace("/auth/callback", "/favicon.ico")),
-        fetch(callback, { method: "POST" }),
-        fetch(callback, { headers: { host: "attacker.example" } }),
-        fetch(callback.replace("127.0.0.1", "localhost")),
+        fetch(callback.replace("/auth/callback", "/favicon.ico")).then(
+          (response) => response.status
+        ),
+        fetch(callback, { method: "POST" }).then((response) => response.status),
+        statusWithHost("attacker.example"),
+        statusWithHost(new URL(callback).host.replace("127.0.0.1", "localhost")),
       ])
-      statuses.push(...strays.map((response) => response.status))
+      statuses.push(...strays.map((status) => status ?? 0))
       const twice = await Promise.all(
         [callback, callback].map(async (target) => {
           const response = await fetch(target)
@@ -400,9 +414,8 @@ describe("sign-in", () => {
 
   test("says so when the port is taken", async () => {
     const filePath = await temporaryFilePath()
-    const occupant = Bun.serve({
+    const occupant = await startLoopbackServer({
       fetch: () => new Response("busy"),
-      hostname: "127.0.0.1",
       port: 0,
     })
     const port = occupant.port ?? 0
@@ -426,9 +439,9 @@ describe("sign-in", () => {
 
     expect(outcomes.map(({ code }) => code)).toEqual([2, 2, 2, 2, 2])
     expect(outcomes.map(({ output }) => output.split(" ").slice(0, 2).join(" "))).toEqual([
-      "Usage: bun",
-      "Usage: bun",
-      "Usage: bun",
+      "Usage: npm",
+      "Usage: npm",
+      "Usage: npm",
       "The port",
       "The port",
     ])
@@ -473,17 +486,12 @@ describe("status and sign-out", () => {
   test("a second process reading the file sees the same session", async () => {
     const filePath = await temporaryFilePath()
     await run(["--port", "0"], { filePath })
-    const child = Bun.spawn(
-      [process.execPath, path.join(import.meta.dir, "sign-in.ts"), "status"],
-      {
-        env: { ...process.env, OSZ_CREDENTIALS_FILE: filePath },
-        stderr: "pipe",
-        stdout: "pipe",
-      }
+    const { stdout: output } = await promisify(execFile)(
+      process.execPath,
+      ["--import", "tsx", path.join(import.meta.dirname, "sign-in.ts"), "status"],
+      { env: { ...process.env, OSZ_CREDENTIALS_FILE: filePath } }
     )
-    const output = await new Response(child.stdout).text()
 
-    expect(await child.exited).toBe(0)
     expect(output).toContain("Signed in as zoe@example.com.")
     expect(output).toContain("Model calls are permitted.")
   })
@@ -505,14 +513,15 @@ describe("status and sign-out", () => {
 
   test("refuses to touch a file that is not a credential file", async () => {
     const filePath = await temporaryFilePath()
-    await Bun.write(filePath, "{ this is not json")
+    await mkdir(path.dirname(filePath), { recursive: true })
+    await writeFile(filePath, "{ this is not json")
     const { code, output } = await run(["status"], { filePath })
     const signIn = await run(["--port", "0"], { filePath })
 
     expect(code).toBe(1)
     expect(output).toContain("is not a credential file")
     expect(signIn.code).toBe(1)
-    expect(await Bun.file(filePath).text()).toBe("{ this is not json")
+    expect(await readFile(filePath, "utf-8")).toBe("{ this is not json")
   })
 })
 
@@ -600,7 +609,7 @@ describe("currentCredentials", () => {
 
   test("reports an unreadable credential file as a local failure", async () => {
     const { file } = await fileExpiringIn(10)
-    await Bun.write(file.path, "{")
+    await writeFile(file.path, "{")
 
     expect(errorOf(await currentCredentials(file)).kind).toBe("unavailable")
   })
@@ -663,7 +672,7 @@ describe("currentCredentials", () => {
 // The issuer's answer to the code exchange, delivered after `delayMs`.
 const exchangingAfter = (browser: { readonly opened: readonly URL[] }, delayMs: number) =>
   createService(browser, async () => {
-    await Bun.sleep(delayMs)
+    await sleep(delayMs)
     return jsonResponse({
       access_token: "access-1",
       expires_in: 3600,
@@ -693,7 +702,7 @@ describe("sign-in timing", () => {
       fetch: async (input, init) => {
         if (first) {
           first = false
-          await Bun.sleep(300)
+          await sleep(300)
         }
         return service.fetch(input, init)
       },
@@ -764,7 +773,7 @@ describe("sign-in timing", () => {
           approving(authorization.searchParams).map(([name, value]) => [name, value])
         )}`
         const arriveLate = async () => {
-          await Bun.sleep(150)
+          await sleep(150)
           const response = await fetch(callback).catch(() => null)
           late.resolve(response?.status ?? null)
         }
@@ -889,7 +898,7 @@ describe("file-backed session isolation", () => {
     expect(await area.get("__proto__")).toBeNull()
   })
 
-  test("a second Bun process waits for an in-flight rotation and reuses its result", async () => {
+  test("a second Node.js process waits for an in-flight rotation and reuses its result", async () => {
     const filePath = await temporaryFilePath()
     const entered = Promise.withResolvers<null>()
     const proceed = Promise.withResolvers<null>()
@@ -903,9 +912,12 @@ describe("file-backed session isolation", () => {
     const refreshing = file.session.accessToken()
     await entered.promise
     // This process has no working issuer. Its only way to succeed is to wait for the rotation.
-    const child = Bun.spawn(
+    const child = spawn(
+      process.execPath,
       [
-        process.execPath,
+        "--import",
+        "tsx",
+        "--input-type=module",
         "-e",
         `
       import { openCredentialFile } from "./credential-file.ts"
@@ -921,17 +933,17 @@ describe("file-backed session isolation", () => {
     `,
         filePath,
       ],
-      { cwd: import.meta.dir, stdout: "pipe" }
+      { cwd: import.meta.dirname, stdio: ["ignore", "pipe", "inherit"] }
     )
+    const exited = once(child, "close")
     try {
-      const reader = child.stdout.getReader()
-      await reader.read()
-      reader.releaseLock()
-      await Bun.sleep(100)
+      await Promise.race([once(child.stdout, "data"), exited])
+      await sleep(100)
     } finally {
       proceed.resolve(null)
     }
     expect(valueOf(await refreshing)).toBe("access-2")
-    expect(await child.exited).toBe(0)
+    const [code] = await exited
+    expect(code).toBe(0)
   })
 })

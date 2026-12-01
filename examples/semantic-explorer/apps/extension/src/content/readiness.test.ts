@@ -1,6 +1,5 @@
-import { expect, test } from "bun:test"
-
 import type { Block } from "@semantic-explorer/outline/block"
+import { expect, test } from "vitest"
 
 import { MAX_CHECK_CHARS, MIN_CONTENT_CHARS, NO_MARKERS, readinessOf } from "./readiness"
 

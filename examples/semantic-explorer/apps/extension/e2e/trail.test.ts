@@ -1,3 +1,6 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
+import type { Page } from "playwright"
 /**
  * The page trail with a live ChatGPT sign-in, on one tab and three cheap fixtures (A: essay, B:
  * legacy, C: links), with one panel pinned to the tab throughout:
@@ -11,9 +14,7 @@
  * Spends three short outlines. Skipped when there is no sign-in to use; stops at the first
  * usage-limit error.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtensionBrowser } from "./browser"
 import { launchExtension } from "./browser"
@@ -51,7 +52,7 @@ let spendStopped = false
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "trail: skipping. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "trail: skipping. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 
@@ -120,7 +121,7 @@ const waitForCachedOutline = async (): Promise<void> => {
 
 describe.skipIf(live === null)("page trail (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
+    server = await startFixtureServer()
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")
@@ -156,7 +157,7 @@ describe.skipIf(live === null)("page trail (live)", () => {
     ])
     expect(await waitForStatus(panel, ["idle"], 30_000)).toBe("idle")
     expect(await lastTrigger()).toBe("none")
-    await Bun.sleep(1000)
+    await sleep(1000)
     expect(await requestMarksSince(since)).toBe(0)
     expect(modelRequestCount(browser)).toBe(before)
   }, 60_000)

@@ -1,6 +1,7 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import type { Block } from "@semantic-explorer/outline/block"
+import { describe, expect, test } from "vitest"
 
 import { gistMovement } from "./gist-movement"
 import type { ImageSource } from "./image-loader"
@@ -36,7 +37,7 @@ const requestWith = async (loadImages: ImageSource) => {
     streaming: true,
   }
   const ended = gistMovement(deps, MOVEMENT, observer)
-  await Bun.sleep(0)
+  await sleep(0)
   const [call] = scripted.calls
   call?.send("Growth, shown in a chart.")
   call?.finish()

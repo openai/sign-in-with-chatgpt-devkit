@@ -1,6 +1,5 @@
-import { expect, test } from "bun:test"
-
 import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
+import { expect, test } from "vitest"
 
 import { createMemoryArea } from "../storage/memory-area"
 import { clickRecord } from "./click-record"

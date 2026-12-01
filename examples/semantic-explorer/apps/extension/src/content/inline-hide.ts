@@ -160,7 +160,9 @@ const wrap = (text: Node): Element | undefined => {
     return undefined
   }
   // Off the prototype, like every document read: a page element can shadow it by name.
-  const wrapper = Document.prototype.createElement.call(document, WRAP_TAG)
+  const createElement: (this: Document, tagName: string) => HTMLElement =
+    Document.prototype.createElement
+  const wrapper = createElement.call(document, WRAP_TAG)
   insertBefore(parent, wrapper, text)
   insertBefore(wrapper, text, null)
   return wrapper

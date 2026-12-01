@@ -1,12 +1,13 @@
-/**
- * Drives the built content script in real Chromium against the saved fixtures: what it extracts,
- * how fast, and whether scrolling to a block puts that block on screen.
- */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { readFile } from "node:fs/promises"
 import path from "node:path"
 
 import type { Block } from "@semantic-explorer/outline/block"
 import type { Page } from "playwright"
+/**
+ * Drives the built content script in real Chromium against the saved fixtures: what it extracts,
+ * how fast, and whether scrolling to a block puts that block on screen.
+ */
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest, pingRequest, scrollSyncRequest, scrollToRequest } from "../src/messages"
@@ -52,7 +53,7 @@ const blockTexts = (blocks: readonly Block[]): string =>
   blocks.map((block) => block.text).join("\n")
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({ allowedOrigins: [new URL(server.baseURL).origin] })
   await inSequence(FIXTURES, async (name) => {
     const page = await browser.context.newPage()
@@ -79,13 +80,14 @@ describe("extraction", () => {
       expect(block.text.trim()).not.toBe("")
       expect(block.text).not.toBe(blocks[position - 1]?.text ?? "")
       if (block.kind === "heading") {
-        expect(block.level).toBeWithin(1, 7)
+        expect(block.level).toBeGreaterThanOrEqual(1)
+        expect(block.level).toBeLessThanOrEqual(7)
       } else {
         expect(block.level).toBe(0)
       }
     }
     expect(fingerprint).not.toBe("")
-    expect(url).toEndWith(`/${name}.html`)
+    expect(url.endsWith(`/${name}.html`)).toBe(true)
   })
 
   test("wikipedia keeps the article and drops the sidebar, language list and footer", async () => {
@@ -95,7 +97,7 @@ describe("extraction", () => {
     const [first] = blocks
     expect(first?.kind === "heading" ? first.text : "").toBe("Climate change")
 
-    const saved = await Bun.file(path.join(FIXTURES_DIR, "wikipedia.html")).text()
+    const saved = await readFile(path.join(FIXTURES_DIR, "wikipedia.html"), "utf-8")
     const text = blockTexts(blocks)
     const chrome = [
       // Main menu and page tools.
@@ -183,7 +185,7 @@ describe("extraction", () => {
     expect(blocks[0]?.text).toBe("The Lighthouse Keeper's Ledger")
     expect(blocks[3]?.text).toBe("- A saying among keepers")
     expect(blocks.some((block) => block.text.startsWith("The ledger came to me"))).toBe(true)
-    expect(blocks.at(-1)?.text).toStartWith("If there is a lesson in the book")
+    expect(blocks.at(-1)?.text.startsWith("If there is a lesson in the book")).toBe(true)
     expect(Math.max(...blocks.map((block) => block.text.length))).toBeLessThan(700)
     const text = blockTexts(blocks)
     for (const phrase of ["Sign the Guestbook", "Coastal Webring", "Copyright 2026"]) {
@@ -319,7 +321,8 @@ describe("scroll to block", () => {
   })
 
   test("a second injection keeps the listener and the index map", async () => {
-    const { tabId, extraction } = fixture("docs")
+    const { page, tabId, extraction } = fixture("docs")
+    await page.bringToFront()
     const before = await sendToTab(browser.worker, tabId, pingRequest())
     await injectContentScript(browser.worker, tabId)
     expect(await sendToTab(browser.worker, tabId, pingRequest())).toEqual(before)
@@ -413,12 +416,12 @@ describe("scroll sync", () => {
     })
     const landed = waitForViewportBlock(target - 1, target + 1)
     await sendToTab(browser.worker, tabId, scrollToRequest(target, target, extraction.fingerprint))
-    expect(await landed).toBeNumber()
+    expect(Number.isFinite(await landed)).toBe(true)
 
     const further = waitForViewportBlock(target + 2, extraction.blocks.length)
     await page.mouse.move(640, 360)
     await page.mouse.wheel(0, 3000)
-    expect(await further).toBeNumber()
+    expect(Number.isFinite(await further)).toBe(true)
 
     expect(await sendToTab(browser.worker, tabId, scrollSyncRequest(false))).toEqual({
       enabled: false,

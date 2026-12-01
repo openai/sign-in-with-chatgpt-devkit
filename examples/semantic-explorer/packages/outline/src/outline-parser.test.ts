@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import type { Block } from "./block.ts"
 import type { BlockRange, Movement } from "./movement.ts"

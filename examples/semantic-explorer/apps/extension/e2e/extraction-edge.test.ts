@@ -1,12 +1,13 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
+import type { Block } from "@semantic-explorer/outline/block"
+import type { Page } from "playwright"
 /**
  * Drives the built content script against the synthetic pages in `fixtures/edge`, one family of
  * awkward markup or page behaviour per page: what it extracts, and what scroll-to, the highlight and
  * scroll sync do when the page is not a tidy static article.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Block } from "@semantic-explorer/outline/block"
-import type { Page } from "playwright"
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest, imageRequest, scrollSyncRequest, scrollToRequest } from "../src/messages"
@@ -14,6 +15,7 @@ import type { ExtensionBrowser } from "./browser"
 import { inSequence, injectContentScript, launchExtension, sendToTab, tabIdOf } from "./browser"
 import type { FixtureServer } from "./fixture-server"
 import { startFixtureServer } from "./fixture-server"
+import { startLoopbackServer } from "./loopback-server.ts"
 
 type Opened = { readonly page: Page; readonly tabId: number }
 
@@ -25,18 +27,17 @@ let browser: ExtensionBrowser
 const opened: Page[] = []
 
 // A second origin that serves one picture without CORS headers, as most image hosts do.
-const foreign = Bun.serve({
+const foreign = await startLoopbackServer({
   fetch: () =>
     new Response(
       '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#555"/></svg>',
       { headers: { "content-type": "image/svg+xml" } }
     ),
-  hostname: "127.0.0.1",
   port: 0,
 })
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({
     allowedOrigins: [new URL(server.baseURL).origin, foreign.url.origin],
   })
@@ -89,7 +90,7 @@ const indexOf = (extraction: ExtractResponse, start: string): number => {
 const scrollTo = (tabId: number, extraction: ExtractResponse, index: number) =>
   sendToTab(browser.worker, tabId, scrollToRequest(index, index, extraction.fingerprint))
 
-const pause = (ms: number): Promise<void> => Bun.sleep(ms)
+const pause = (ms: number): Promise<void> => sleep(ms)
 
 /** Top of `selector` in the viewport, as the page itself measures it. */
 const topOf = (page: Page, selector: string): Promise<number> =>
@@ -477,7 +478,7 @@ describe("extraction of awkward markup", () => {
       "list-item",
       "list-item",
     ])
-    expect(blocks[1]?.text).toStartWith("Bamber, J.; Oppenheimer, M. (2019).")
+    expect(blocks[1]?.text.startsWith("Bamber, J.; Oppenheimer, M. (2019).")).toBe(true)
   })
 
   test("a page header that holds the only h1 is content", async () => {

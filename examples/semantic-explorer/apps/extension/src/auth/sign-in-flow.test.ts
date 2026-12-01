@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { createMemoryCredentialStore } from "@semantic-explorer/chatgpt/credential-store"
 import { DISCOVERY_URL } from "@semantic-explorer/chatgpt/endpoints"
@@ -6,6 +6,7 @@ import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
 import { CREDENTIAL_LOCK, createSession } from "@semantic-explorer/chatgpt/session"
 import { createFakeFetch, FAKE_DISCOVERY, jsonResponse } from "@semantic-explorer/chatgpt/testing"
 import type { RecordedRequest } from "@semantic-explorer/chatgpt/testing"
+import { describe, expect, test } from "vitest"
 
 import { createMemoryArea } from "../storage/memory-area"
 import { createSignInFlow } from "./sign-in-flow"
@@ -182,7 +183,7 @@ describe("the worker's sign-in tab", () => {
       scopes: [],
     })
     const leaving = flow.signOut()
-    await Bun.sleep(5)
+    await sleep(5)
     // Everything local is done although the revocation request will never be answered.
     expect(await deps.store.readCredentials()).toBeNull()
     expect(cleared()).toBe(1)
@@ -190,7 +191,7 @@ describe("the worker's sign-in tab", () => {
     expect(await flow.start(false)).toBe(true)
     expect(statuses.at(-1)?.phase).toBe("pending")
     // The sign-out as a whole is still waiting on the issuer.
-    expect(await Promise.race([leaving, Bun.sleep(20).then(() => "waiting")])).toBe("waiting")
+    expect(await Promise.race([leaving, sleep(20).then(() => "waiting")])).toBe("waiting")
   })
 
   test("account data is cleared only once the credentials are gone, after a refresh holding them", async () => {
@@ -208,7 +209,7 @@ describe("the worker's sign-in tab", () => {
     const refresh = Promise.withResolvers<null>()
     const holding = deps.lock(CREDENTIAL_LOCK, () => refresh.promise)
     const leaving = flow.signOut()
-    await Bun.sleep(5)
+    await sleep(5)
     // Another panel could still read the account now, so nothing of it is cleared yet.
     expect(await deps.store.readCredentials()).not.toBeNull()
     expect(cleared()).toBe(0)
@@ -232,7 +233,7 @@ describe("the worker's sign-in tab", () => {
       scopes: [],
     })
     const leaving = flow.signOut()
-    await Bun.sleep(5)
+    await sleep(5)
     // Signed out here already, with the revocation request still unanswered.
     expect(await deps.store.readCredentials()).toBeNull()
     expect(statuses.at(-1)?.phase).toBe("idle")

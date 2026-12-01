@@ -1,9 +1,11 @@
-import { expect, test } from "bun:test"
+import { readFile } from "node:fs/promises"
+
+import { parseAst, transformWithOxc } from "vite"
+import { expect, test } from "vitest"
 
 import { PROMPT_VERSION, versionOfPrompts } from "./prompt-version"
 
 test("the cache version covers the planners, input renderers, parsers, and their runtime dependencies", async () => {
-  const scan = new Bun.Transpiler({ loader: "ts" })
   const seen = new Set<string>()
   const sources = new Map<string, string>()
   const visit = async (url: string): Promise<void> => {
@@ -11,11 +13,22 @@ test("the cache version covers the planners, input renderers, parsers, and their
       return
     }
     seen.add(url)
-    const source = await Bun.file(new URL(url)).text()
+    const source = await readFile(new URL(url), "utf-8")
     sources.set(url, source)
-    const dependencies = scan
-      .scanImports(source)
-      .flatMap(({ path }) => (path.startsWith("./") ? [visit(new URL(path, url).href)] : []))
+    const { code } = await transformWithOxc(source, new URL(url).pathname, {
+      tsconfig: { compilerOptions: { verbatimModuleSyntax: true } },
+    })
+    const dependencies = parseAst(code).body.flatMap((node) => {
+      if (
+        node.type !== "ImportDeclaration" &&
+        node.type !== "ExportNamedDeclaration" &&
+        node.type !== "ExportAllDeclaration"
+      ) {
+        return []
+      }
+      const path = node.source?.value
+      return path?.startsWith("./") ? [visit(new URL(path, url).href)] : []
+    })
     await Promise.all(dependencies)
   }
 

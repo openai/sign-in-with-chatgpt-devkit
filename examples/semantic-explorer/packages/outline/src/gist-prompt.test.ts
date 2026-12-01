@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import type { Block } from "./block.ts"
 import { GIST_TASK_INSTRUCTIONS, GIST_TIPS, renderGistInput } from "./gist-prompt.ts"

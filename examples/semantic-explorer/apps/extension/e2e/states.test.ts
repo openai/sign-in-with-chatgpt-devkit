@@ -1,12 +1,11 @@
+import type { Page } from "playwright"
 /**
  * R7 in a browser: the panel's signed-out, empty-page and restricted-page states each show their
  * own message and control, and the panel page throws nothing and logs no error while showing them.
  * No model calls: requests anywhere but the fixture server are aborted, and the signed-in states
  * use made-up credentials, which the page states outrank.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtensionBrowser } from "./browser"
 import { launchExtension } from "./browser"
@@ -26,7 +25,7 @@ let server: FixtureServer
 let browser: ExtensionBrowser
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({ allowedOrigins: [new URL(server.baseURL).origin] })
 }, 60_000)
 

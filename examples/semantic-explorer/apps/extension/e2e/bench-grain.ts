@@ -107,7 +107,7 @@ export const measureGrain = async (
   const credentials = await loadLiveCredentials()
   if (credentials === null) {
     throw new Error(
-      "No usable ChatGPT sign-in for the grain lever; run `bun e2e/sign-in.ts` from apps/extension."
+      "No usable ChatGPT sign-in for the grain lever; run `npm run sign-in` from apps/extension."
     )
   }
   const store = createMemoryCredentialStore()

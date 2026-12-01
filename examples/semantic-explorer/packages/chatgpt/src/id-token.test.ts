@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { encodeBase64URL } from "./base64url.ts"
 import { ISSUER } from "./endpoints.ts"

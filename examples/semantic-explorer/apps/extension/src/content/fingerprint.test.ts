@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import type { Block, BlockKind } from "@semantic-explorer/outline/block"
+import { describe, expect, test } from "vitest"
 
 import { fingerprintBlocks } from "./fingerprint"
 
@@ -62,7 +61,7 @@ describe("fingerprintBlocks", () => {
   test("equal blocks have equal fingerprints, and the block count leads", () => {
     const blocks = [block("heading", 1, "Title"), block("text", 0, "Body.", 2)]
     expect(fingerprintBlocks(blocks)).toBe(fingerprintBlocks(structuredClone(blocks)))
-    expect(fingerprintBlocks(blocks)).toStartWith("2-")
-    expect(fingerprintBlocks([])).toStartWith("0-")
+    expect(fingerprintBlocks(blocks).startsWith("2-")).toBe(true)
+    expect(fingerprintBlocks([]).startsWith("0-")).toBe(true)
   })
 })

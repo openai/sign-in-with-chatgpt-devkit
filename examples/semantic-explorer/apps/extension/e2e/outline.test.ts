@@ -1,3 +1,7 @@
+import type { Movement } from "@semantic-explorer/outline/movement"
+import { verifyCompact, verifyOutline } from "@semantic-explorer/outline/verify"
+import type { CompactRendition } from "@semantic-explorer/outline/verify"
+import type { Page } from "playwright"
 /**
  * R4 with a live ChatGPT sign-in, on the essay, Wikipedia and docs fixtures: the sections the panel
  * shows are a valid cover of the page's blocks with headings and short gists, and an opened
@@ -8,12 +12,7 @@
  * fixture (the first and the last; each opened section is one request). Skipped when there is no
  * sign-in to use; stops at the first usage-limit error.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Movement } from "@semantic-explorer/outline/movement"
-import { verifyCompact, verifyOutline } from "@semantic-explorer/outline/verify"
-import type { CompactRendition } from "@semantic-explorer/outline/verify"
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest } from "../src/messages"
@@ -68,7 +67,7 @@ const outlined = new Map<FixtureName, Outlined>()
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "outline: skipping. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "outline: skipping. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 
@@ -95,7 +94,7 @@ const outlinedFixture = (name: FixtureName): Outlined => {
 
 describe.skipIf(live === null)("outline (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
+    server = await startFixtureServer()
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")

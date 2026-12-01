@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
+
+import { describe, expect, test } from "vitest"
 
 import { fetchImage, isPublicHost, MAX_IMAGE_BYTES, mayFetchImage } from "./page-images"
 import type { ImageFetch, ImageResponse } from "./page-images"
@@ -98,7 +100,7 @@ describe("fetchImage", () => {
   test("never asks for a private address", async () => {
     const { asked, fetcher } = fetching(answer([]).response)
     await expect(fetchImage("http://192.168.1.10/cam.jpg", signal, PAGE, fetcher)).rejects.toThrow()
-    await Bun.sleep(0)
+    await sleep(0)
     expect(asked).toEqual([])
   })
 
@@ -112,7 +114,7 @@ describe("fetchImage", () => {
         fetching(redirected.response).fetcher
       )
     ).rejects.toThrow()
-    await Bun.sleep(0)
+    await sleep(0)
     expect(redirected.cancelled()).toBe(true)
   })
 
@@ -129,7 +131,7 @@ describe("fetchImage", () => {
     await expect(
       fetchImage("https://cdn.example.net/a.png", signal, PAGE, fetching(large.response).fetcher)
     ).rejects.toThrow()
-    await Bun.sleep(0)
+    await sleep(0)
     expect(large.cancelled()).toBe(true)
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { failure } from "@semantic-explorer/chatgpt/errors"
 import type { Block } from "@semantic-explorer/outline/block"
@@ -11,6 +11,7 @@ import { SHARED_CONTEXT } from "@semantic-explorer/outline/prompt-context"
 import { RELATED_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/related-prompt"
 import { verifyOutline } from "@semantic-explorer/outline/verify"
 import { DEFAULT_WINDOW_PLAN, planWindows } from "@semantic-explorer/outline/windows"
+import { describe, expect, test } from "vitest"
 
 import { createPageCache } from "../cache/page-cache"
 import { MAX_CONCURRENT_EXPLORES } from "../pipeline/explore-bullet"
@@ -106,7 +107,7 @@ const createManualFrames = () => {
 }
 
 // Lets what a scripted call sent travel through the stream and the parser.
-const settle = (): Promise<void> => Bun.sleep(0)
+const settle = (): Promise<void> => sleep(0)
 
 // Every place a section could start: a reader who opens each section the moment it is on screen.
 const EVERY_SECTION: ReadonlySet<number> = new Set(Array.from({ length: 400 }, (_, at) => at + 1))

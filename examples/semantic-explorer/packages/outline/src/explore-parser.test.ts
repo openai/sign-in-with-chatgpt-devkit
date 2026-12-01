@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createExploreParser } from "./explore-parser.ts"
 import type { ExploreBullet, ExploreEvent, ExploreRepair } from "./explore-parser.ts"

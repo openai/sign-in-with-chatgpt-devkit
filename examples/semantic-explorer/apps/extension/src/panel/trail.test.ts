@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createMemoryArea } from "../storage/memory-area"
 import { arriveAt, insertRelated, MAX_TRAIL, nodeURL, redirect, withPageGist } from "./trail"

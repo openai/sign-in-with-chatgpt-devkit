@@ -1,3 +1,4 @@
+import type { Page } from "playwright"
 /**
  * Inline view through the real panel, with a live ChatGPT sign-in: the panel's toggle puts the
  * outline into the page, the page's carets drive the panel, and turning it off or closing the
@@ -5,9 +6,7 @@
  * two model requests. Explore is not clicked, since it would spend a web search.
  * Skipped without a sign-in.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import { extractRequest } from "../src/messages"
 import type { ExtensionBrowser } from "./browser"
@@ -49,7 +48,7 @@ const soon = (check: () => Promise<boolean>, ms = 15_000): Promise<void> =>
 
 describe.skipIf(live === null)("inline view through the panel (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
+    server = await startFixtureServer()
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")

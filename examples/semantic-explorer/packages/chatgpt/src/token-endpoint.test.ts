@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { expect, test } from "vitest"
 
 import { DYNAMIC_CLIENT_ID } from "./endpoints.ts"
 import { createFakeFetch, errorOf, FAKE_ENDPOINTS, jsonResponse } from "./testing.ts"

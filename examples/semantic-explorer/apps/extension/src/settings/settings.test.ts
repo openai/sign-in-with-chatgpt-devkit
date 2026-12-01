@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import type { Model } from "@semantic-explorer/chatgpt/models"
+import { describe, expect, test } from "vitest"
 
 import { NO_SAVED_SETTINGS, resolveSettings } from "./settings"
 

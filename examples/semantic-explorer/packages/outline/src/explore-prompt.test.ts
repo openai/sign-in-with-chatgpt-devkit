@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import type { Block } from "./block.ts"
 import { createExploreParser } from "./explore-parser.ts"

@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
+
+import { describe, expect, test } from "vitest"
 
 import { compactMovement } from "./compact-movement"
 import { gistMovement } from "./gist-movement"
@@ -123,10 +125,10 @@ describe("a request that goes silent", () => {
     const scripted = createScriptedStream()
     const deps = { ...depsFor(scripted.stream), idleMs: 40 }
     const result = gistMovement(deps, movement, observer)
-    await Bun.sleep(25)
+    await sleep(25)
     // Anything arriving counts as a sign of life and starts the wait over.
     scripted.calls[0]?.send("Some words")
-    await Bun.sleep(25)
+    await sleep(25)
     expect(scripted.calls[0]?.open()).toBe(true)
 
     expect(await result).toMatchObject({
@@ -142,10 +144,10 @@ describe("a request that goes silent", () => {
     const scripted = createScriptedStream()
     const deps = { ...depsFor(scripted.stream, controller.signal), idleMs: 40 }
     const result = gistMovement(deps, movement, observer)
-    await Bun.sleep(5)
+    await sleep(5)
     controller.abort()
     expect(await result).toMatchObject({ error: { kind: "cancelled" }, ok: false })
-    await Bun.sleep(60)
+    await sleep(60)
     expect(deps.limiter.inFlight()).toBe(0)
   })
 
@@ -153,11 +155,11 @@ describe("a request that goes silent", () => {
     const scripted = createScriptedStream()
     const deps = { ...depsFor(scripted.stream), idleMs: 30 }
     const result = gistMovement(deps, movement, observer)
-    await Bun.sleep(5)
+    await sleep(5)
     scripted.calls[0]?.send("A whole gist.\n")
     scripted.calls[0]?.finish()
     expect(await result).toMatchObject({ gist: "A whole gist.", ok: true })
-    await Bun.sleep(50)
+    await sleep(50)
     expect(deps.limiter.inFlight()).toBe(0)
   })
 })
@@ -170,14 +172,14 @@ describe("a request with web search", () => {
     const scripted = createScriptedStream()
     const deps = { ...depsFor(scripted.stream), idleMs: 40 }
     const result = parsedCall(deps, search, lines, observer)
-    await Bun.sleep(5)
+    await sleep(5)
     scripted.calls[0]?.search()
     // Progress every 30 ms, past the 40 ms a plain request would be given in all.
-    await Bun.sleep(30)
+    await sleep(30)
     scripted.calls[0]?.progress()
-    await Bun.sleep(30)
+    await sleep(30)
     scripted.calls[0]?.progress()
-    await Bun.sleep(30)
+    await sleep(30)
     scripted.calls[0]?.progress()
     scripted.calls[0]?.send("- Found.\n")
     scripted.calls[0]?.finish()
@@ -199,7 +201,7 @@ describe("a request with web search", () => {
       lines,
       observer
     )
-    await Bun.sleep(60)
+    await sleep(60)
     expect(plain.calls[0]?.open()).toBe(false)
     expect(searching.calls[0]?.open()).toBe(true)
     searching.calls[0]?.finish()

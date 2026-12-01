@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
+
+import { describe, expect, test } from "vitest"
 
 import { createImageLoader, MAX_IMAGE_CHARS } from "./image-loader"
 import type { ImageLoaderDeps } from "./image-loader"
@@ -103,10 +105,10 @@ describe("createImageLoader", () => {
     const image = { index: 2, src: "https://a.example/slow.png" }
     expect(await load([image], signal)).toBeNull()
     // The load's own deadline started a moment after the request's.
-    await Bun.sleep(5)
+    await sleep(5)
     expect(aborted).toEqual([true])
     held.resolve(null)
-    await Bun.sleep(0)
+    await sleep(0)
     expect(decoded).toBe(0)
     expect(await load([image], signal)).toEqual([jpeg("slow")])
     expect(fetches).toBe(2)

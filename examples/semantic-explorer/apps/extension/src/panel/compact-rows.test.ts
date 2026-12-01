@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import { createCompactParser } from "@semantic-explorer/outline/compact-parser"
+import { describe, expect, test } from "vitest"
 
 import { applyCompactEvents, applyPartEvents, NO_COMPACT } from "./compact-rows"
 

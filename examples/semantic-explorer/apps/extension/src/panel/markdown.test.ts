@@ -1,7 +1,6 @@
-import { describe, expect, test } from "bun:test"
-
 import { failure } from "@semantic-explorer/chatgpt/errors"
 import type { ExploreBullet } from "@semantic-explorer/outline/explore-parser"
+import { describe, expect, test } from "vitest"
 
 import type { CompactState } from "./compact-rows"
 import { markdownOf, needsCopyExpansion } from "./markdown"

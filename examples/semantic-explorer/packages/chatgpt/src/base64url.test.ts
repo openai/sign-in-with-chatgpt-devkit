@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { expect, test } from "vitest"
 
 import { decodeBase64URL, encodeBase64URL } from "./base64url.ts"
 

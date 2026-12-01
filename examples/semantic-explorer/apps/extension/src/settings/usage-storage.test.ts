@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
+import { describe, expect, test } from "vitest"
 
 import { NO_USAGE } from "../pipeline/model-stream"
 import { createMemoryArea } from "../storage/memory-area"

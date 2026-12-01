@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "openai": "7.65.0",
+    "openai": "7.64.0",
     "zod": "4.6.7"
   }
 }

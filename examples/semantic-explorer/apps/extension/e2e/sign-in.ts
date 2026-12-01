@@ -1,3 +1,7 @@
+import { spawn } from "node:child_process"
+import { once } from "node:events"
+import { setTimeout as sleep } from "node:timers/promises"
+import { pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
 
 import { permitsModelCalls } from "@semantic-explorer/chatgpt/credential-store"
@@ -12,6 +16,7 @@ import {
   openCredentialFile,
 } from "./credential-file.ts"
 import type { CredentialFile } from "./credential-file.ts"
+import { startLoopbackServer } from "./loopback-server.ts"
 
 const APP_NAME = "Semantic Explorer"
 const DEFAULT_PORT = 1455
@@ -24,7 +29,7 @@ const STOP_GRACE_MS = 250
 const IDLE_TIMEOUT_SECONDS = 180
 const PORT_HELP = "The port must be 0 (any free port) or between 1024 and 65535."
 
-const USAGE = `Usage: bun e2e/sign-in.ts [status | sign-out] [--port <number>]
+const USAGE = `Usage: npm run sign-in -- [status | sign-out] [--port <number>]
 
   (no command)  Sign in with ChatGPT in your browser and save the session.
   status        Show who is signed in and when the access token expires.
@@ -132,9 +137,9 @@ const signIn = async (deps: CommandDeps, port: number): Promise<number> => {
   const attempt: Attempt = { pending: null, phase: "waiting" }
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  let server: ReturnType<typeof Bun.serve>
+  let server: Awaited<ReturnType<typeof startLoopbackServer>>
   try {
-    server = Bun.serve({
+    server = await startLoopbackServer({
       fetch: async (request) => {
         const url = new URL(request.url)
         const { pending } = attempt
@@ -163,7 +168,6 @@ const signIn = async (deps: CommandDeps, port: number): Promise<number> => {
           ? plainPage("Sign-in finished. You can close this tab and return to the terminal.", 200)
           : plainPage(`Sign-in failed: ${outcome.failure}`, 400)
       },
-      hostname: "127.0.0.1",
       idleTimeout: IDLE_TIMEOUT_SECONDS,
       port,
     })
@@ -214,7 +218,7 @@ const signIn = async (deps: CommandDeps, port: number): Promise<number> => {
     clearTimeout(timer)
     // A graceful stop lets the browser receive the page that answers its request, but it also
     // waits for the idle connections a browser keeps open, so it is given a moment and then forced.
-    await Promise.race([server.stop(), Bun.sleep(STOP_GRACE_MS)])
+    await Promise.race([server.stop(), sleep(STOP_GRACE_MS)])
     await server.stop(true)
   }
 }
@@ -338,21 +342,22 @@ export const openInBrowser = async (url: string): Promise<boolean> => {
     return false
   }
   try {
-    const opener = Bun.spawn([...command, url], { stderr: "ignore", stdout: "ignore" })
+    const opener = spawn(command[0] ?? "", [...command.slice(1), url], { stdio: "ignore" })
     // An opener that stays in the foreground must not keep this command from exiting.
     opener.unref()
-    return (await opener.exited) === 0
+    const [code] = await once(opener, "exit")
+    return code === 0
   } catch {
     return false
   }
 }
 
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exitCode = await runCommand(process.argv.slice(2), {
     fetch,
     now: Date.now,
     openBrowser: openInBrowser,
-    path: credentialFilePath(Bun.env.OSZ_CREDENTIALS_FILE),
+    path: credentialFilePath(process.env.OSZ_CREDENTIALS_FILE),
     print: (line) => {
       process.stdout.write(`${line}\n`)
     },

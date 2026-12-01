@@ -1,5 +1,6 @@
+import { writeFile } from "node:fs/promises"
 /**
- * The speed benchmark (`just bench`, or `bun e2e/bench.ts` from apps/extension).
+ * The speed benchmark (`just bench`, or `npm run bench` from apps/extension).
  *
  *   --runs <n>          runs per fixture and per side (default 5; levers and tiers use at most 3)
  *   --fixtures <a,b>    fixtures for the metrics table (default essay,wikipedia,docs); also
@@ -498,8 +499,8 @@ type BenchOutput = {
 }
 
 const main = async (): Promise<number> => {
-  const options = parseOptions(Bun.argv.slice(2))
-  const server = startFixtureServer()
+  const options = parseOptions(process.argv.slice(2))
+  const server = await startFixtureServer()
   const context = await startBench(server, { headless: !options.headed })
   const { defaults } = context
   console.log(
@@ -543,7 +544,7 @@ const main = async (): Promise<number> => {
     console.log(`bench: ${requests} model requests in this run`)
     output.modelRequests = requests
     if (options.json !== undefined) {
-      await Bun.write(options.json, JSON.stringify(output, null, 2))
+      await writeFile(options.json, JSON.stringify(output, null, 2))
     }
     await context.browser.close()
     await server.stop()

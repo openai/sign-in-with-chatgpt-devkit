@@ -1,3 +1,8 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
+import type { Movement } from "@semantic-explorer/outline/movement"
+import { verifyOutline } from "@semantic-explorer/outline/verify"
+import type { Page } from "playwright"
 /**
  * Proves the extension works end to end in real Chromium: the panel's signed-out, restricted and
  * empty states, and, with a live ChatGPT sign-in, an outline that streams in, scrolls the page,
@@ -6,11 +11,7 @@
  * The live part spends the signed-in account's plan allowance (one outline and one section's
  * points on the short essay), so it runs once and is skipped when there is no sign-in to use.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Movement } from "@semantic-explorer/outline/movement"
-import { verifyOutline } from "@semantic-explorer/outline/verify"
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest } from "../src/messages"
@@ -122,7 +123,7 @@ const until = async (check: () => Promise<boolean>, deadline: number): Promise<v
   if (Date.now() > deadline) {
     throw new Error("The condition did not come true in time")
   }
-  await Bun.sleep(100)
+  await sleep(100)
   await until(check, deadline)
 }
 
@@ -133,7 +134,7 @@ const modelCallCount = (): number =>
   browser.requests.filter((url) => url.startsWith(`${API_ORIGIN}/v1/responses`)).length
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension()
 }, 60_000)
 
@@ -175,7 +176,7 @@ describe("signed out", () => {
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "panel-smoke: skipping the live tests. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension."
+    "panel-smoke: skipping the live tests. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension."
   )
 }
 

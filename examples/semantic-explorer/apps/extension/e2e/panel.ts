@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
 import type { Credentials } from "@semantic-explorer/chatgpt/credential-store"
 /**
  * Drives the side panel page for the end-to-end tests and the benchmark: opening it on a tab,
@@ -420,7 +422,7 @@ export const until = async (check: () => Promise<boolean>, deadline: number): Pr
   if (Date.now() > deadline) {
     throw new Error("The condition did not come true in time")
   }
-  await Bun.sleep(100)
+  await sleep(100)
   await until(check, deadline)
 }
 

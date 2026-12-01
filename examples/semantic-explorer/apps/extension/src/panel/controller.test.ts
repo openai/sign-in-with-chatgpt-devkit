@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, beforeEach, expect, setSystemTime, test } from "bun:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest"
 
 import { PROTOCOL_VERSION } from "../messages"
 import type { ContentRequest, ExtractResponse } from "../messages"
@@ -262,11 +263,11 @@ test("tab activation wins over a stale startup query and discarded or closed tar
   const { startPanel } = await import("./controller")
   const store = createPanelStore()
   const actions = startPanel(store, parseSwitches("?cache=0"))
-  await Bun.sleep(0)
+  await sleep(0)
   expect(started).toBe(true)
   active.emit({ tabId: 10, windowId: 1 })
   query.resolve([{ id: 1 }])
-  await Bun.sleep(0)
+  await sleep(0)
   expect(store.getState().tabId).toBe(10)
   expect(store.getState().page).toMatchObject({ fingerprint: "10" })
 
@@ -275,17 +276,17 @@ test("tab activation wins over a stale startup query and discarded or closed tar
   }
   expect(store.getState().page).toEqual({ reason: "discarded", state: "restricted" })
   active.emit({ tabId: 20, windowId: 1 })
-  await Bun.sleep(0)
+  await sleep(0)
   expect(reads).toBe(2)
   for (const listener of removals) {
     listener(20)
   }
   pending.resolve(extraction(20))
-  await Bun.sleep(0)
+  await sleep(0)
   expect(store.getState().tabId).toBeNull()
   expect(store.getState().page).toEqual({ reason: "closed", state: "restricted" })
   actions.signIn(false)
-  await Bun.sleep(0)
+  await sleep(0)
   expect(store.getState().signIn).toMatchObject({ error: { kind: "unavailable" }, phase: "failed" })
 })
 
@@ -300,13 +301,13 @@ test("an OAuth tab switch preserves the original click and a same-URL reload abo
   const store = createPanelStore()
   canStart = true
   const actions = startPanel(store, parseSwitches("?cache=0"))
-  await Bun.sleep(0)
+  await sleep(0)
   active.emit({ tabId: 11, windowId: 1 })
   const clickedAt = Date.now()
   await area.set({
     "action.click.1": JSON.stringify({ at: clickedAt, tabId: 11 }),
   })
-  await Bun.sleep(0)
+  await sleep(0)
   expect(store.getState().page).toMatchObject({ fingerprint: "11" })
   expect(values.has("action.click.1")).toBe(false)
   expect(performance.getEntriesByName("osz:run-start").at(-1)).toMatchObject({
@@ -314,9 +315,9 @@ test("an OAuth tab switch preserves the original click and a same-URL reload abo
   })
   actions.signIn(false)
   active.emit({ tabId: 12, windowId: 1 })
-  await Bun.sleep(0)
+  await sleep(0)
   active.emit({ tabId: 11, windowId: 1 })
-  await Bun.sleep(0)
+  await sleep(0)
   await area.set({
     "chatgpt.credentials": JSON.stringify({
       accessToken: "test",
@@ -376,7 +377,7 @@ const settled = async (check: () => boolean, tries = 200): Promise<void> => {
   if (tries === 0) {
     throw new Error("The panel did not get there")
   }
-  await Bun.sleep(5)
+  await sleep(5)
   await settled(check, tries - 1)
 }
 
@@ -385,7 +386,7 @@ const open = async (tabId: number, search: string) => {
   const { panelStatus } = await import("./status")
   const store = createPanelStore()
   const actions = startPanel(store, parseSwitches(search))
-  await Bun.sleep(0)
+  await sleep(0)
   active.emit({ tabId, windowId: 1 })
   const status = (): string => panelStatus(store.getState()).status
   return { actions, status, store }
@@ -399,7 +400,7 @@ test("a click's run survives a redirect hop, with the click it came from", async
   heldReads.set(31, Promise.withResolvers())
   const before = modelSignals.length
   await click(31)
-  await Bun.sleep(5)
+  await sleep(5)
   committed.emit({
     frameId: 0,
     tabId: 31,
@@ -408,7 +409,7 @@ test("a click's run survives a redirect hop, with the click it came from", async
   })
   heldReads.get(31)?.resolve(extraction(31))
   heldReads.delete(31)
-  await Bun.sleep(5)
+  await sleep(5)
   expect(modelSignals.length).toBe(before)
   expect(store.getState().page.state).toBe("extracting")
 
@@ -436,7 +437,7 @@ test("a URL change inside the document keeps the run for the same content and dr
     transitionQualifiers: [],
     url: "https://example.com/32?clean=1",
   })
-  await Bun.sleep(600)
+  await sleep(600)
   expect(status()).toBe("outlining")
   expect(modelSignals[0]?.aborted).toBe(false)
   expect(store.getState().page).toMatchObject({ url: "https://example.com/32?clean=1" })
@@ -449,7 +450,7 @@ test("a URL change inside the document keeps the run for the same content and dr
     transitionQualifiers: [],
     url: "https://example.com/elsewhere",
   })
-  await Bun.sleep(600)
+  await sleep(600)
   expect(store.getState().page).toMatchObject({ fingerprint: "320" })
   expect(modelSignals[0]?.aborted).toBe(true)
   // Nobody asked for an outline of the new route.
@@ -474,7 +475,7 @@ test("a cache hit ends the click's request, so a model change offers the page", 
   // Nothing is cached under the other model, and nothing is owed to the click any more.
   actions.saveSetting("model", "second")
   await settled(() => store.getState().cache === "miss" && status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(1)
 
   actions.saveSetting("model", "available")
@@ -547,7 +548,7 @@ test("signing out shows at once while the worker is still revoking, and a new si
   await settled(() => status() === "idle")
 
   actions.signOut()
-  await Bun.sleep(5)
+  await sleep(5)
   // The worker has cleared the credentials and is trying to revoke the token; it has not replied.
   values.delete("chatgpt.credentials")
   storageChanges.emit({ "chatgpt.credentials": {} })
@@ -578,7 +579,7 @@ test("open sections belong to their page, so showing a page never asks the model
   await settled(() => compactOf() === "ready")
   expect(modelSignals.length).toBe(2)
   // The retelling is saved with the cached outline a moment after it shows.
-  await Bun.sleep(20)
+  await sleep(20)
 
   // Another page starts with every section closed, however the last one was left.
   active.emit({ tabId: 42, windowId: 1 })
@@ -605,7 +606,7 @@ test("open sections belong to their page, so showing a page never asks the model
   await shows(42)
   expect(store.getState().cache).toBe("hit")
   expect(store.getState().expanded.size).toBe(0)
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(4)
 })
 
@@ -626,7 +627,7 @@ test("explored nodes belong to their page too: only a click explores, and only c
   // Opening the section asks for its points and never for anything beyond the page.
   actions.toggle(1)
   await settled(() => store.getState().compact.get(1)?.status === "ready")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 1)
   expect(store.getState().exploring.size).toBe(0)
   expect(store.getState().explore.size).toBe(0)
@@ -640,7 +641,7 @@ test("explored nodes belong to their page too: only a click explores, and only c
     { link: { title: "Source", url: "https://example.org/a" }, text: "A detail from elsewhere" },
   ])
   // Saved with the cached outline a moment after it shows.
-  await Bun.sleep(20)
+  await sleep(20)
 
   // A bullet below it fails, so nothing is cached for it, and nothing can be opened below it.
   answer = () => Response.json({ detail: "Busy" }, { status: 503 })
@@ -663,7 +664,7 @@ test("explored nodes belong to their page too: only a click explores, and only c
   expect([...store.getState().exploring]).toEqual(["1/0.0"])
   expect(exploreOf("1/0.0")).toBe("ready")
   expect(exploreOf("1/0.0/0")).toBeUndefined()
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 3)
 })
 
@@ -676,7 +677,7 @@ test("only zooming out asks for the pages beside this one, and only once when no
     await settled(() => store.getState().tabId === tabId && status() === "ready")
   }
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   // Showing the page asks for nothing.
   expect(store.getState().related.status).toBe("idle")
   await click(61)
@@ -692,7 +693,7 @@ test("only zooming out asks for the pages beside this one, and only once when no
   actions.zoomIn()
   actions.zoomOut()
   actions.zoomIn()
-  await Bun.sleep(20)
+  await sleep(20)
   expect(store.getState().trail.map((node) => node.url)).toEqual([
     "https://example.com/61",
     "https://example.org/next",
@@ -708,7 +709,7 @@ test("only zooming out asks for the pages beside this one, and only once when no
   expect(store.getState().cache).toBe("hit")
   expect(store.getState().pageCollapsed).toBe(false)
   expect(store.getState().related.status).toBe("ready")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 1)
 
   // Visiting a related page and minimizing it does not fetch more related pages when results exist.
@@ -717,7 +718,7 @@ test("only zooming out asks for the pages beside this one, and only once when no
   await settled(() => status() === "idle")
   actions.zoomOut()
   expect(store.getState().pageCollapsed).toBe(true)
-  await Bun.sleep(20)
+  await sleep(20)
   expect(store.getState().related.status).toBe("idle")
   expect(modelSignals.length).toBe(before + 1)
 })
@@ -737,7 +738,7 @@ test("pages found beside a page before its first outline are kept with that outl
   actions.outline()
   await settled(() => status() === "ready")
   expect(store.getState().related.status).toBe("ready")
-  await Bun.sleep(20)
+  await sleep(20)
 
   // Away and back: the page comes from the cache with its neighbours, and zooming out is free.
   navigate(131, "https://example.org/beside", 132)
@@ -745,7 +746,7 @@ test("pages found beside a page before its first outline are kept with that outl
   navigate(131, "https://example.com/131", 131)
   await settled(() => store.getState().cache === "hit")
   actions.zoomOut()
-  await Bun.sleep(20)
+  await sleep(20)
   expect(store.getState().related.status).toBe("ready")
   expect(modelSignals.length).toBe(before + 2)
 })
@@ -797,7 +798,7 @@ test("opening a page node goes there and outlines it once; Back shows the page l
   actions.zoomOut()
   await settled(() => store.getState().related.status === "ready")
   expect(trailOf(store)).toEqual(["https://example.com/71", "https://example.org/next"])
-  await Bun.sleep(20)
+  await sleep(20)
   const before = modelSignals.length
 
   // Only a page in the trail, other than the current one, is opened.
@@ -814,7 +815,7 @@ test("opening a page node goes there and outlines it once; Back shows the page l
   navigate(71, "https://example.org/next", 72)
   await settled(() => store.getState().currentURL === "https://example.org/next")
   await settled(() => status() === "ready")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 1)
   expect(trailOf(store)).toEqual(["https://example.com/71", "https://example.org/next"])
   expect(store.getState().trail[1]?.title).toBe("Page 72")
@@ -829,7 +830,7 @@ test("opening a page node goes there and outlines it once; Back shows the page l
   expect(store.getState().pageCollapsed).toBe(false)
   expect(store.getState().related.status).toBe("ready")
   expect(trailOf(store)).toEqual(["https://example.com/71", "https://example.org/next"])
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 1)
 })
 
@@ -849,7 +850,7 @@ test("a page reached by a link gets a node after the one before it, asks for not
   navigate(81, "https://example.org/elsewhere", 82)
   await settled(() => store.getState().currentURL === "https://example.org/elsewhere")
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(trailOf(store)).toEqual([
     "https://example.com/81",
     "https://example.org/elsewhere",
@@ -878,7 +879,7 @@ test("a panel that finds its tab before the account has loaded still saves the t
   const first = createPanelStore()
   startPanel(first, parseSwitches("?tabId=86"))
   await settled(() => panelStatus(first.getState()).status === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
 
   expect(values.get("panel.trails")).toContain("https://example.com/86")
 })
@@ -1005,7 +1006,7 @@ test("a node's click is not spent by another navigation, a refused tab update or
   navigate(101, "https://example.org/c", 103)
   await settled(() => store.getState().currentURL === "https://example.org/c")
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before)
   expect(trailOf(store)).toContain("https://example.org/b")
 
@@ -1014,17 +1015,17 @@ test("a node's click is not spent by another navigation, a refused tab update or
   navigate(101, "https://example.org/e", 106, ["server_redirect"], "https://example.org/d")
   await settled(() => store.getState().currentURL === "https://example.org/e")
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before)
   expect(trigger()).toBe("none")
 
   // The tab refused to go: a later visit to that page by hand is not outlined either.
   actions.openPage("https://example.org/refused")
-  await Bun.sleep(5)
+  await sleep(5)
   navigate(101, "https://example.org/refused", 104)
   await settled(() => store.getState().currentURL === "https://example.org/refused")
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before)
 
   // A server redirect of the opened page is the page: outlined once, and its node moves there,
@@ -1057,12 +1058,12 @@ test("a node's click outlines its page however slowly it loads, early when the l
   // The opened page commits at once and finishes loading long past the click's window.
   actions.openPage("https://example.org/slow")
   commitDocument(111, "https://example.org/slow", 112)
-  setSystemTime(new Date(Date.now() + 60_000))
+  vi.setSystemTime(new Date(Date.now() + 60_000))
   try {
     loaded(111)
     await settled(() => status() === "ready")
   } finally {
-    setSystemTime()
+    vi.useRealTimers()
   }
   expect(trigger()).toBe("open-page")
   expect(modelSignals.length).toBe(before + 1)
@@ -1072,12 +1073,12 @@ test("a node's click outlines its page however slowly it loads, early when the l
   actions.openPage("https://example.org/held")
   commitDocument(111, "https://example.org/held", 113)
   domReady.emit({ frameId: 0, tabId: 111, url: "https://example.org/held" })
-  await Bun.sleep(1000)
+  await sleep(1000)
   expect(status()).toBe("extracting")
   await settled(() => status() === "ready", 400)
   expect(trigger()).toBe("open-page")
   loaded(111)
-  await Bun.sleep(20)
+  await sleep(20)
   expect(status()).toBe("ready")
   expect(modelSignals.length).toBe(before + 2)
 })
@@ -1114,7 +1115,7 @@ test("a page with nothing to outline that redirects on its own passes the click 
   navigate(116, "https://example.org/after", 120, ["client_redirect"])
   await settled(() => store.getState().currentURL === "https://example.org/after")
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 2)
 })
 
@@ -1132,12 +1133,12 @@ test("a run started on a page still loading is not started again by its load lon
   // The page fills in and finishes loading a minute later.
   loadingTabs.delete(121)
   pages.set(121, { ...extraction(122), url: "https://example.com/121" })
-  setSystemTime(new Date(Date.now() + 60_000))
+  vi.setSystemTime(new Date(Date.now() + 60_000))
   try {
     loaded(121)
-    await Bun.sleep(20)
+    await sleep(20)
   } finally {
-    setSystemTime()
+    vi.useRealTimers()
   }
   expect(status()).not.toBe("outlining")
   expect(modelSignals.length).toBe(before + 1)
@@ -1158,7 +1159,7 @@ test("a run in progress does not carry over to another query of the same path wi
     transitionQualifiers: [],
     url: "https://example.com/106?id=2",
   })
-  await Bun.sleep(600)
+  await sleep(600)
   expect(status()).toBe("idle")
   expect(modelSignals.length).toBe(before)
 })
@@ -1174,7 +1175,7 @@ test("another account signing in over the first one does not see the first one's
       { gist: "Private.", title: "Seen by A", url: "https://example.org/a-only" },
     ],
   })
-  await Bun.sleep(20)
+  await sleep(20)
 
   // Reconsent as someone else: the credentials are replaced without a signed-out moment.
   await area.set({
@@ -1198,7 +1199,7 @@ test("another account signing in over the first one does not see the first one's
   // A panel opened afterwards for B finds nothing of A's either.
   const again = await open(111, "")
   await settled(() => again.store.getState().account.state === "signed-in")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(trailOf(again.store)).not.toContain("https://example.org/a-only")
 })
 
@@ -1221,7 +1222,7 @@ test("a sign-in finished in another window leaves points that failed for want of
   await area.set({ "signIn.status": JSON.stringify({ phase: "pending" }) })
   await signedIn()
   await settled(() => store.getState().signIn.phase === "pending")
-  await Bun.sleep(30)
+  await sleep(30)
   expect(modelSignals.length).toBe(before)
   expect(store.getState().compact.get(1)?.status).toBe("error")
 })
@@ -1288,7 +1289,7 @@ test("a click on a bot check waits through the check's reload and outlines the p
   // The old document's wait dies with it, and the new one is still waited for until it loads.
   commitDocument(131, "https://example.com/131?__cf_chl_tk=abc", 132)
   waits.at(-1)?.reply.reject(new Error("The message channel closed"))
-  await Bun.sleep(5)
+  await sleep(5)
   expect(status()).toBe("waiting")
   expect(modelSignals.length).toBe(before)
   loaded(131)
@@ -1361,7 +1362,7 @@ test("a wait for content ends when the tab goes to another page or site, and out
     transitionQualifiers: [],
     url: "https://example.com/161?t=1",
   })
-  await Bun.sleep(600)
+  await sleep(600)
   expect(status()).toBe("waiting")
   expect(waits.length).toBe(asked)
   pages.set(161, { ...extraction(166), url: "https://example.com/route" })
@@ -1378,7 +1379,7 @@ test("a wait for content ends when the tab goes to another page or site, and out
   for (const wait of waits) {
     wait.reply.resolve({ ...extraction(167), url: "https://example.com/161" })
   }
-  await Bun.sleep(20)
+  await sleep(20)
   expect(status()).toBe("idle")
   expect(modelSignals.length).toBe(before)
 })
@@ -1397,7 +1398,7 @@ test("Stop and the deadline end a wait without an outline, and asking again outl
   actions.stop()
   await settled(() => status() === "idle")
   waits[0]?.reply.resolve({ ...extraction(172), url: "https://example.com/171" })
-  await Bun.sleep(20)
+  await sleep(20)
   expect(status()).toBe("idle")
   expect(modelSignals.length).toBe(before)
   // The reader asks again: what is there is what they get.
@@ -1411,14 +1412,14 @@ test("Stop and the deadline end a wait without an outline, and asking again outl
   await settled(() => status() === "idle")
   await click(181)
   await settled(() => status() === "waiting")
-  setSystemTime(new Date(Date.now() + CONTENT_WAIT_MS))
+  vi.setSystemTime(new Date(Date.now() + CONTENT_WAIT_MS))
   try {
     waits.at(-1)?.reply.resolve({ ...extraction(181), readiness: "challenge" })
     await settled(() => status() === "idle")
   } finally {
-    setSystemTime()
+    vi.useRealTimers()
   }
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before + 1)
 })
 
@@ -1433,7 +1434,7 @@ test("a short page with a cached outline shows it at once; only a read that woul
   await settled(() => status() === "waiting")
   waits.at(-1)?.reply.resolve({ ...extraction(201), readiness: "thin" })
   await settled(() => status() === "ready")
-  await Bun.sleep(20)
+  await sleep(20)
   const asked = waits.length
   const before = modelSignals.length
 
@@ -1508,10 +1509,10 @@ test("signing out or opening another page mid-wait takes the click: the content 
   storageChanges.emit({ "chatgpt.credentials": {} })
   await settled(() => status() === "signed-out")
   waits.at(-1)?.reply.resolve({ ...extraction(192), url: "https://example.com/191" })
-  await Bun.sleep(20)
+  await sleep(20)
   await signedIn()
   await settled(() => status() === "idle")
-  await Bun.sleep(20)
+  await sleep(20)
   expect(modelSignals.length).toBe(before)
 
   // A page node whose tab refuses to go: the wait it ended does not stay on screen.
@@ -1523,7 +1524,7 @@ test("signing out or opening another page mid-wait takes the click: the content 
   actions.openPage("https://example.org/refused")
   await settled(() => status() === "idle")
   waits.at(-1)?.reply.resolve({ ...extraction(193), url: "https://example.com/191" })
-  await Bun.sleep(20)
+  await sleep(20)
   expect(status()).toBe("idle")
   expect(modelSignals.length).toBe(before)
 })

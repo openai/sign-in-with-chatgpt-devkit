@@ -1,3 +1,6 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
+import type { Page } from "playwright"
 /**
  * Opening a page the tab has never visited from its node in the trail, as a page found by zooming
  * out arrives there, with a live ChatGPT sign-in. One tab and one panel pinned to it; the start
@@ -11,15 +14,14 @@
  * The trail is seeded the way the panel saves it, so no web search is needed. Spends three
  * one-window outlines. Skipped when there is no sign-in to use.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtensionBrowser } from "./browser"
 import { launchExtension } from "./browser"
 import type { FixtureServer } from "./fixture-server"
 import { startFixtureServer } from "./fixture-server"
 import { loadLiveCredentials } from "./live-credentials"
+import { startLoopbackServer } from "./loopback-server.ts"
 import type { OpenTab } from "./panel"
 import {
   modelRequestCount,
@@ -38,7 +40,7 @@ import {
 } from "./panel"
 
 let server: FixtureServer
-let elsewhere: ReturnType<typeof Bun.serve>
+let elsewhere: Awaited<ReturnType<typeof startLoopbackServer>>
 let browser: ExtensionBrowser
 let tab: OpenTab
 let panel: Page
@@ -46,7 +48,7 @@ let panel: Page
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "trail-open: skipping. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "trail-open: skipping. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 
@@ -65,8 +67,8 @@ for the image, because the image adds nothing that an outline would say.</p>
 // Another origin, as a page found on the web is: `/moved` and `/bounce` redirect to fixtures,
 // `/stalled` holds its load event with an image that hangs, and `/held` answers only after the
 // test has gone elsewhere.
-const startElsewhere = (moved: string, bounced: string): ReturnType<typeof Bun.serve> =>
-  Bun.serve({
+const startElsewhere = (moved: string, bounced: string) =>
+  startLoopbackServer({
     fetch: async (request) => {
       const { pathname } = new URL(request.url)
       if (pathname === "/moved" || pathname === "/bounce") {
@@ -76,15 +78,14 @@ const startElsewhere = (moved: string, bounced: string): ReturnType<typeof Bun.s
         return new Response(STALLED_PAGE, { headers: { "content-type": "text/html" } })
       }
       if (pathname === "/hang.png") {
-        await Bun.sleep(30_000)
+        await sleep(30_000)
         return new Response(null, { status: 404 })
       }
-      await Bun.sleep(10_000)
+      await sleep(10_000)
       return new Response("<!doctype html><title>Held</title><p>Held back.</p>", {
         headers: { "content-type": "text/html" },
       })
     },
-    hostname: "127.0.0.1",
     port: 0,
   })
 
@@ -167,8 +168,8 @@ const waitForTab = async (url: string): Promise<void> => {
 
 describe.skipIf(live === null)("opening a found page from the trail (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
-    elsewhere = startElsewhere(landedURL(), awayURL())
+    server = await startFixtureServer()
+    elsewhere = await startElsewhere(landedURL(), awayURL())
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")
@@ -261,11 +262,11 @@ describe.skipIf(live === null)("opening a found page from the trail (live)", () 
     const before = modelRequestCount(browser)
     await openPageNode(panel, heldURL())
     // The opened page is held back by its server; the reader goes elsewhere meanwhile.
-    await Bun.sleep(500)
+    await sleep(500)
     await tab.page.goto(bounceURL(), { waitUntil: "domcontentloaded" })
     await waitForCurrent(awayURL())
     expect(await waitForStatus(panel, ["idle"], 30_000)).toBe("idle")
-    await Bun.sleep(2000)
+    await sleep(2000)
     expect(await statusOf(panel)).toBe("idle")
     expect(await runStarts()).not.toContain("open-page")
     expect(modelRequestCount(browser) - before).toBe(0)

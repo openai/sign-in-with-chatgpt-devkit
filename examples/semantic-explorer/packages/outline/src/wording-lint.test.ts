@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { COMPACT_TIPS } from "./compact-prompt.ts"
 import { EXPLORE_TIPS } from "./explore-prompt.ts"

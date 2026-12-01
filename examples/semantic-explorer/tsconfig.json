@@ -2,7 +2,7 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
-    "lib": ["es2024", "dom", "dom.iterable"],
+    "lib": ["es2024", "esnext.array", "dom", "dom.iterable"],
     "module": "Preserve",
     "moduleResolution": "bundler",
     "noEmit": true,

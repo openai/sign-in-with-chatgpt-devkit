@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { fetchDiscovery } from "./discovery.ts"
 import { createFakeFetch, errorOf, FAKE_DISCOVERY, jsonResponse, valueOf } from "./testing.ts"

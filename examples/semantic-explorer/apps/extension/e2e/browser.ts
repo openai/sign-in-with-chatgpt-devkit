@@ -18,7 +18,11 @@ import { CONTENT_SCRIPT_FILE } from "../src/messages"
  * Absolute path of the built, unpacked extension: `OSZ_OUT_DIR` when set, resolved against
  * apps/extension the way vite resolves it, so tests can load a private build; otherwise `dist`.
  */
-export const EXTENSION_DIST = path.resolve(import.meta.dir, "..", process.env.OSZ_OUT_DIR ?? "dist")
+export const EXTENSION_DIST = path.resolve(
+  import.meta.dirname,
+  "..",
+  process.env.OSZ_OUT_DIR ?? "dist"
+)
 
 /** A Chromium instance with the extension loaded. */
 export type ExtensionBrowser = {
@@ -56,14 +60,14 @@ export type LaunchOptions = {
 
 /**
  * Launches Chromium with a fresh profile and the extension from {@link EXTENSION_DIST}. Run
- * `bun run build` first; this does not build.
+ * `npm run build` first; this does not build.
  *
  * Chromium loads a private copy of the build, taken at launch, because a watch build rewriting
  * `dist` under a running browser leaves it with a mix of old and new files.
  */
 export const launchExtension = async (options: LaunchOptions = {}): Promise<ExtensionBrowser> => {
   if (!existsSync(path.join(EXTENSION_DIST, "manifest.json"))) {
-    throw new Error(`No built extension at ${EXTENSION_DIST}; run \`bun run build\` first.`)
+    throw new Error(`No built extension at ${EXTENSION_DIST}; run \`npm run build\` first.`)
   }
   const workDir = await mkdtemp(path.join(tmpdir(), "semantic-explorer-"))
   const profileDir = path.join(workDir, "profile")

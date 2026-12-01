@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { COMPACT_STUB_CHARS, OUTLINE_STUB_CHARS, renderBlockLine } from "./block-line.ts"
 import type { Block } from "./block.ts"
@@ -360,7 +360,7 @@ const split = (part: number): OutlineWindow => ({
 
 describe("the page line", () => {
   test("is asked for in the first window only, whether or not the page was split", () => {
-    expect(askLine(split(1))).toEndWith(" Begin with the page line.")
+    expect(askLine(split(1))?.endsWith(" Begin with the page line.")).toBe(true)
     expect(askLine(split(2))).not.toContain("page line")
   })
 

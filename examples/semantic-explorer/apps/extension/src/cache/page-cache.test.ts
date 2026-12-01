@@ -1,7 +1,6 @@
-import { describe, expect, test } from "bun:test"
-
 import { createInProcessLock } from "@semantic-explorer/chatgpt/platform"
 import type { CompactParagraph, Movement } from "@semantic-explorer/outline/movement"
+import { describe, expect, test } from "vitest"
 
 import { createMemoryArea } from "../storage/memory-area"
 import { createPageCache, pageStorageKey, pageURL, touchRecent } from "./page-cache"

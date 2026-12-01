@@ -1,6 +1,5 @@
-import { describe, expect, test } from "bun:test"
-
 import { createOutlineParser } from "@semantic-explorer/outline/outline-parser"
+import { describe, expect, test } from "vitest"
 
 import {
   applyOutlineEvents,

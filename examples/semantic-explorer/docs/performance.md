@@ -36,7 +36,7 @@ Milliseconds, p50 and worst, at the shipped configuration. These are pooled from
 
 ### Live pages
 
-One run each through the panel (`OSZ_LIVE=1 bun test apps/extension/e2e/live-pages.test.ts`), milliseconds from the click:
+One run each through the panel (`OSZ_LIVE=1 npm run e2e -w @semantic-explorer/extension -- live-pages.test.ts`), milliseconds from the click:
 
 | Page | Blocks | Movements | Windows | In flight | First row | Every heading | Complete |
 | --- | --: | --: | --: | --: | --: | --: | --: |
@@ -109,4 +109,4 @@ just bench --only levers                     # every lever; --levers stream,wind
 just bench --only metrics --fixtures essay --runs 2 --json /tmp/bench.json
 ```
 
-`just bench` builds the extension first. It needs a ChatGPT sign-in (`bun e2e/sign-in.ts` from `apps/extension`), spends the plan's allowance (the default table is roughly 100 model requests: about 2 per essay run, 7 per docs run and 9 per Wikipedia run; every lever together about 300), stops at the first usage-limit error, and exits non-zero when a hard bound from GOAL.md fails: extraction p50 at most 30 ms on the long fixture, stream overhead p50 at most 50 ms, a cached revisit p50 at most 150 ms with no network, and on the long fixture a first row at most half the time of the complete outline.
+`just bench` builds the extension first. It needs a ChatGPT sign-in (`npm run sign-in` from `apps/extension`), spends the plan's allowance (the default table is roughly 100 model requests: about 2 per essay run, 7 per docs run and 9 per Wikipedia run; every lever together about 300), stops at the first usage-limit error, and exits non-zero when a hard bound from GOAL.md fails: extraction p50 at most 30 ms on the long fixture, stream overhead p50 at most 50 ms, a cached revisit p50 at most 150 ms with no network, and on the long fixture a first row at most half the time of the complete outline.

@@ -43,34 +43,14 @@ If you use a coding agent, point it at this repository and ask it to set up the 
 
 ### Build from source
 
-You need Chrome 120 or later and either [mise](https://mise.jdx.dev) (which installs the pinned versions of `bun`, `just`, and `node` from `mise.toml`) or [Bun](https://bun.sh) 1.4 or later.
+You need Chrome 120 or later and Node.js 22.12 or later. From the DevKit repository root:
 
-If `mise` isn't activated in your shell, prefix each command with `mise exec --` (for example, `mise exec -- just build`).
+```sh
+npm ci
+npm run build -w @semantic-explorer/extension
+```
 
-To build the extension, follow these steps:
-
-1. Clone this repository and open its root directory.
-2. If you use `mise`, install the pinned tools:
-
-   ```sh
-   mise trust && mise install
-   ```
-
-3. Install the dependencies:
-
-   ```sh
-   bun install
-   ```
-
-4. Build the extension into `apps/extension/dist`:
-
-   ```sh
-   just build
-   ```
-
-   If you don't have `just` installed, run `bun run build` instead.
-
-5. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select `apps/extension/dist`.
+Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select `examples/semantic-explorer/apps/extension/dist`.
 
 After you rebuild the extension, click the reload button for **Semantic Explorer** on `chrome://extensions`.
 
@@ -169,7 +149,7 @@ Signing out removes tokens, requests refresh-token revocation from OpenAI, and c
 
 ## Repository layout
 
-The repository is a Bun monorepo with three workspaces:
+Semantic Explorer uses three npm workspaces within the DevKit:
 
 | Path | Contents |
 | --- | --- |
@@ -184,10 +164,10 @@ The extension imports both packages directly as TypeScript source, so neither pa
 | Command | What it does | Model usage |
 | --- | --- | --- |
 | `just dev` | Rebuilds `apps/extension/dist` on every change. | None |
-| `just build` | Builds the extension once (`bun run build` without `just`). | None |
+| `just build` | Builds the extension once (`npm run build` without `just`). | None |
 | `just package` | Builds and writes `apps/extension/semantic-explorer.zip`. | None |
-| `just test` | Runs unit tests across all workspaces (`bun run test`). | None |
-| `just typecheck` | Typechecks every workspace (`bun run typecheck`). | None |
+| `just test` | Runs unit tests across all workspaces (`npm test`). | None |
+| `just typecheck` | Typechecks every workspace (`npm run typecheck`). | None |
 | `just fmt` | Runs `ultracite fix` (`oxfmt` and `oxlint`). | None |
 | `just check` | Runs `just fmt`, linter, typechecker, and unit tests. | None |
 | `just e2e` | Builds the extension and runs Playwright browser tests. | Yes, if signed in |
@@ -196,15 +176,15 @@ The extension imports both packages directly as TypeScript source, so neither pa
 To run browser tests, install Playwright's Chromium once from `apps/extension`:
 
 ```sh
-mise exec -- bunx playwright install chromium
+npx playwright install chromium
 ```
 
 Without a saved terminal sign-in, `just e2e` runs the offline suites only. To include live-model suites or run `just bench`, sign in from `apps/extension` (this saves the session to `~/.config/semantic-explorer/store.json`):
 
 ```sh
-mise exec -- bun e2e/sign-in.ts
-mise exec -- bun e2e/sign-in.ts status
-mise exec -- bun e2e/sign-in.ts sign-out
+npm run sign-in
+npm run sign-in -- status
+npm run sign-in -- sign-out
 ```
 
 Optional test environment variables:

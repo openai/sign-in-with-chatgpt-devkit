@@ -1,3 +1,6 @@
+import { setTimeout as sleep } from "node:timers/promises"
+
+import type { Page } from "playwright"
 /**
  * Phase 2 with a live ChatGPT sign-in, on one page load of the image fixture (`image.html`, whose
  * picture shows a word found nowhere in its text, alt or caption):
@@ -18,9 +21,7 @@
  * Spends one outline, the points of one section, one explore request and one related request. Skipped when there is no
  * sign-in to use; stops at the first usage-limit error.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtractResponse } from "../src/messages"
 import { extractRequest } from "../src/messages"
@@ -72,7 +73,7 @@ let exploredPath = ""
 const live = await loadLiveCredentials()
 if (live === null) {
   console.log(
-    "explore: skipping. No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+    "explore: skipping. No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
   )
 }
 
@@ -103,7 +104,7 @@ const outlineText = async (panel: Page): Promise<string> => {
 
 describe.skipIf(live === null)("explore and images (live)", () => {
   beforeAll(async () => {
-    server = startFixtureServer()
+    server = await startFixtureServer()
     browser = await launchExtension()
     if (!(await signInLive(browser))) {
       throw new Error("The ChatGPT sign-in disappeared between loading the test and running it")
@@ -122,7 +123,7 @@ describe.skipIf(live === null)("explore and images (live)", () => {
   test("opening the panel without a click makes no model request", async () => {
     const panel = await openPanel(browser, tab.tabId)
     await waitForStatus(panel, ["idle"], 30_000)
-    await Bun.sleep(2000)
+    await sleep(2000)
     expect(await requestMarkCount(panel)).toBe(0)
     expect(modelRequestCount(browser)).toBe(0)
     await panel.close()
@@ -171,11 +172,11 @@ describe.skipIf(live === null)("explore and images (live)", () => {
     const before = modelRequestCount(browser)
     await tab.page.bringToFront()
     await tab.page.mouse.wheel(0, 1500)
-    await Bun.sleep(1000)
+    await sleep(1000)
     const panel = await reopenPanel()
     expect(await panel.getAttribute("main", "data-osz-cache")).toBe("hit")
     await tab.page.evaluate(() => window.scrollTo(0, 0))
-    await Bun.sleep(2000)
+    await sleep(2000)
     expect(await requestMarkCount(panel)).toBe(0)
     expect(modelRequestCount(browser)).toBe(before)
     await panel.close()

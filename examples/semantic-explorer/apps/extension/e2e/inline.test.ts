@@ -1,12 +1,11 @@
+import type { Block } from "@semantic-explorer/outline/block"
+import type { JSHandle, Page } from "playwright"
 /**
  * Drives inline view in the built content script with scripted snapshots: what it puts in the page,
  * that the page comes back exactly, that extraction never sees it, and the intents it sends. No
  * model is called; the panel's part is played by the test.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test"
-
-import type { Block } from "@semantic-explorer/outline/block"
-import type { JSHandle, Page } from "playwright"
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest"
 
 import type {
   ContentEvent,
@@ -58,7 +57,7 @@ let seq = 0
 let received: JSHandle<unknown[]>
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({ allowedOrigins: [new URL(server.baseURL).origin] })
   // The panel's side of the protocol: the service worker keeps every message the page sends.
   received = await browser.worker.evaluateHandle(() => {

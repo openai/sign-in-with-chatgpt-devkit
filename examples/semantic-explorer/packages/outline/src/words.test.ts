@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { createTextFlow } from "./text-flow.ts"
 import { countTokenWords, countWords, leadingWords } from "./words.ts"

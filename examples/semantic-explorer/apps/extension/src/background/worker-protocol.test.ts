@@ -1,9 +1,8 @@
-import { expect, test } from "bun:test"
-
 import { createMemoryCredentialStore } from "@semantic-explorer/chatgpt/credential-store"
 import { DISCOVERY_URL } from "@semantic-explorer/chatgpt/endpoints"
 import { createSession } from "@semantic-explorer/chatgpt/session"
 import { createFakeFetch, FAKE_DISCOVERY, jsonResponse } from "@semantic-explorer/chatgpt/testing"
+import { expect, test } from "vitest"
 
 import { accessTokenForPanel, isWorkerCommand, requestAccessToken } from "./worker-protocol"
 

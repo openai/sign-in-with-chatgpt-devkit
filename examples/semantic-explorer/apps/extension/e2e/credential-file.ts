@@ -1,9 +1,10 @@
-import { Database, SQLiteError } from "bun:sqlite"
 import { AsyncLocalStorage } from "node:async_hooks"
 import { constants } from "node:fs"
 import { mkdir, open, rename, rm } from "node:fs/promises"
 import { homedir } from "node:os"
 import path from "node:path"
+import { DatabaseSync } from "node:sqlite"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { createCredentialStore } from "@semantic-explorer/chatgpt/credential-store"
 import type {
@@ -41,14 +42,15 @@ export class CredentialFileFormatError extends Error {
 // released if a writer crashes. Never unlink the sidecar: another process may already hold it.
 const holding = new AsyncLocalStorage<string>()
 const takeTurns = createInProcessLock()
-const beginExclusiveWrite = async (database: Database): Promise<void> => {
+const beginExclusiveWrite = async (database: DatabaseSync): Promise<void> => {
   try {
-    database.run("BEGIN IMMEDIATE")
+    database.exec("BEGIN IMMEDIATE")
   } catch (error) {
-    if (!(error instanceof SQLiteError && error.code === "SQLITE_BUSY")) {
+    // SQLite reports contention as SQLITE_BUSY (5).
+    if (!(error instanceof Error && "errcode" in error && error.errcode === 5)) {
       throw error
     }
-    await Bun.sleep(25)
+    await sleep(25)
     await beginExclusiveWrite(database)
   }
 }
@@ -70,10 +72,10 @@ const credentialLock = (filePath: string): Lock => {
           throw error
         }
       }
-      const database = new Database(sidecar, { readwrite: true })
+      const database = new DatabaseSync(sidecar)
       try {
-        // Waiting in SQLite itself blocks Bun's event loop, including responses from the issuer.
-        database.run("PRAGMA busy_timeout = 0")
+        // Waiting in SQLite itself blocks the Node.js event loop, including responses from the issuer.
+        database.exec("PRAGMA busy_timeout = 0")
         await beginExclusiveWrite(database)
         return await holding.run(name, task)
       } finally {
@@ -225,7 +227,7 @@ export const openUserCredentialFile = (): CredentialFile =>
   openCredentialFile({
     fetch,
     now: Date.now,
-    path: credentialFilePath(Bun.env.OSZ_CREDENTIALS_FILE),
+    path: credentialFilePath(process.env.OSZ_CREDENTIALS_FILE),
   })
 
 /**

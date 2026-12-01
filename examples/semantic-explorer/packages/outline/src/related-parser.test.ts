@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { MAX_PAGES_PER_SITE, createRelatedParser } from "./related-parser.ts"
 import type { RelatedPage, RelatedRepair } from "./related-parser.ts"

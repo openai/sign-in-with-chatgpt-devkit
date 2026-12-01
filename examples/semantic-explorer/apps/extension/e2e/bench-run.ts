@@ -207,7 +207,7 @@ export const startBench = async (
   if (!(await signInLive(browser))) {
     await browser.close()
     throw new Error(
-      "No usable ChatGPT sign-in was found; run `bun e2e/sign-in.ts` from apps/extension to create one."
+      "No usable ChatGPT sign-in was found; run `npm run sign-in` from apps/extension to create one."
     )
   }
   let id = 0

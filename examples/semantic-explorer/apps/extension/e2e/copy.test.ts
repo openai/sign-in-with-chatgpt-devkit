@@ -1,3 +1,7 @@
+import { COMPACT_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/compact-prompt"
+import { EXPLORE_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/explore-prompt"
+import { GIST_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/gist-prompt"
+import type { Page } from "playwright"
 /**
  * Copying a node of the outline as Markdown, offline: every model request is answered here with a
  * small canned answer, so the test spends nothing.
@@ -9,12 +13,7 @@
  *
  * The panel is opened as a tab page, as in every suite here, not in a real side panel.
  */
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-
-import { COMPACT_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/compact-prompt"
-import { EXPLORE_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/explore-prompt"
-import { GIST_TASK_INSTRUCTIONS } from "@semantic-explorer/outline/gist-prompt"
-import type { Page } from "playwright"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import type { ExtensionBrowser } from "./browser"
 import { launchExtension } from "./browser"
@@ -100,7 +99,7 @@ const cannedAnswer = (body: RequestBody): string => {
 }
 
 beforeAll(async () => {
-  server = startFixtureServer()
+  server = await startFixtureServer()
   browser = await launchExtension({ allowedOrigins: [new URL(server.baseURL).origin] })
   // Registered after the launch's catch-all, so these win over its abort.
   await browser.context.route(`${API_ORIGIN}/v1/models`, (route) =>
@@ -198,7 +197,7 @@ describe("copy as Markdown", () => {
     await panel.locator('[data-osz-current="true"] [data-osz-part="title"]').focus()
     await panel.keyboard.press("ControlOrMeta+KeyC")
     const text = await lastCopied(panel)
-    expect(text).toStartWith("# [")
+    expect(text.startsWith("# [")).toBe(true)
     expect(
       await panel
         .locator('[data-osz-current="true"] [data-osz-action="copy"]')

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 
 import { MAX_DESCRIPTION_CHARS, pickDescription } from "./description"
 
@@ -30,6 +30,6 @@ describe("pickDescription", () => {
     const long = pickDescription(["word, ".repeat(100)], "")
 
     expect(long.length).toBeLessThanOrEqual(MAX_DESCRIPTION_CHARS + 1)
-    expect(long).toEndWith("word…")
+    expect(long.endsWith("word…")).toBe(true)
   })
 })
