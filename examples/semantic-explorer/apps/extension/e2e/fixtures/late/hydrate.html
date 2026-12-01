@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mills that ran on the tide</title>
+    <script src="article.js"></script>
+  </head>
+  <body>
+    <!-- An app shell: it loads, then shows a spinner while it fetches the article, which it renders
+         `?delay=` ms after load. -->
+    <div id="app" aria-busy="true"><p class="loading">Loading…</p></div>
+    <script>
+      addEventListener("load", () => {
+        setTimeout(
+          () => {
+            const app = document.getElementById("app")
+            app.removeAttribute("aria-busy")
+            app.innerHTML = window.oszArticle
+          },
+          Number(new URLSearchParams(location.search).get("delay") ?? 4000)
+        )
+      })
+    </script>
+  </body>
+</html>

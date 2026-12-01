@@ -5,7 +5,8 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "examples/*"
+    "examples/component-gallery",
+    "examples/paste-perfect"
   ],
   "scripts": {
     "build": "npm run build -w @siwc/local && npm run build -w @siwc/react && npm run build -w @siwc/paste-perfect && npm run build -w @siwc/component-gallery",

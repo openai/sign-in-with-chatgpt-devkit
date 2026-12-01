@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nested reading panes</title>
+<style>
+  body { margin: 0 }
+  #outer { margin-top: 60px; height: 230px; overflow: auto }
+  #inner { margin-top: 370px; height: 180px; overflow: auto }
+  #bar { position: sticky; top: 0; height: 54px; background: white }
+  #before, #after { height: 400px }
+</style>
+<main id="outer">
+  <div id="inner">
+    <header id="bar">Reading tools</header>
+    <p id="before">The first reading in this collection.</p>
+    <p id="target">The second reading in this collection.</p>
+    <p id="after">The final reading in this collection.</p>
+  </div>
+  <div style="height: 400px"></div>
+</main>

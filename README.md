@@ -26,6 +26,7 @@ Use `@siwc/local` in your app's local Node.js process for sign-in and API reques
 | [`assets`](assets) | ChatGPT marks, icons, sign-in buttons, and fonts. |
 | [`examples/component-gallery`](examples/component-gallery) | Design examples for sign-in, account connections, and ChatGPT plan usage controls. |
 | [`examples/paste-perfect`](examples/paste-perfect) | An example native macOS app that uses Sign in with ChatGPT to transform copied text and paste the result into another app, with an Electron settings dashboard. |
+| [`examples/semantic-explorer`](examples/semantic-explorer) | A Chrome extension that uses Sign in with ChatGPT to outline web pages and explore related sources. |
 
 ## Running the example Paste Perfect app with Sign in with ChatGPT
 

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep document</title>
+<style>span { display: contents }</style>
+</head>
+<body>
+<main><h1>Heading </h1><p>Paragraph </p></main>
+<script>
+// The HTML parser limits nesting. Frameworks building the same tree one node at a time do not.
+for (const root of document.querySelector("main").children) {
+  let parent = root
+  for (let depth = 0; depth < 6000; depth += 1) {
+    const child = document.createElement("span")
+    parent.append(child)
+    parent = child
+  }
+  parent.append("inside")
+  root.append(" and outside.")
+}
+</script>
+</body>
+</html>

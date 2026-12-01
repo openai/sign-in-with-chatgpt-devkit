@@ -1,0 +1,26 @@
+{
+  "name": "Semantic Explorer",
+  "description": "Outline any web page in the side panel, expand points with web search, and find related pages.",
+  "version": "0.1.0",
+  "manifest_version": 3,
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Semantic Explorer",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "permissions": ["sidePanel", "scripting", "storage", "unlimitedStorage", "webNavigation"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "src/background.ts", "type": "module" },
+  "side_panel": { "default_path": "src/panel/index.html" }
+}
