@@ -2,35 +2,13 @@
 
 Instructions for AI coding agents setting up, building, testing, or modifying **Semantic Explorer**.
 
-## Quick setup for a user
+## Quick setup
 
-When a user asks you to install or set up this repository so they can use the Chrome extension:
-
-### Option A: Download the latest release (default)
-
-Prefer downloading the prebuilt zip from GitHub Releases unless the user wants to modify the extension or is offline:
-
-1. Download and unzip the latest release into a local folder:
-   ```sh
-   curl -fsSL https://github.com/CyrusNuevoDia/semantic-explorer/releases/latest/download/semantic-explorer.zip -o semantic-explorer.zip
-   unzip -q -o semantic-explorer.zip -d semantic-explorer
-   ```
-   Verify `semantic-explorer/manifest.json` exists.
-2. Hand off the Chrome load step to the user with the exact absolute path to the unzipped `semantic-explorer` directory (see step 4 below).
-
-### Option B: Build from source
-
-1. **Check the toolchain.** Use Node.js 22.12 or later and npm.
-2. **Install dependencies.** Run `npm ci` from the DevKit root.
-3. **Build the extension.** Run `npm run build -w @semantic-explorer/extension` from the DevKit root. The extension builds to `examples/semantic-explorer/apps/extension/dist/`.
-
-4. **Hand off the Chrome load step to the user.** Chrome does not allow loading unpacked extensions via CLI into a user's regular profile. Tell the user the exact absolute path to the unzipped release folder (or `<repo>/apps/extension/dist` when building from source) and give them these steps:
-   1. Open `chrome://extensions` in Chrome (version 120 or later).
-   2. Enable **Developer mode** (top right).
-   3. Click **Load unpacked** and select that directory.
-   4. Pin **Semantic Explorer** to the toolbar, open any web page, click the extension icon, and click **Sign in with ChatGPT**.
-
-5. **After any code change**, rebuild (`npm run build`) and remind the user to click the reload icon for **Semantic Explorer** on `chrome://extensions`.
+1. Use Node.js 22.12 or later and npm. Clone `https://github.com/openai/sign-in-with-chatgpt-devkit.git` if the DevKit is not checked out yet.
+2. From the DevKit root, run `npm ci` and `npm run build -w @semantic-explorer/extension`.
+3. Verify that `examples/semantic-explorer/apps/extension/dist/manifest.json` exists.
+4. Give the user the absolute path to the built extension directory. In Chrome 120 or later, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked** to select that directory.
+5. After changing the extension, rebuild it and remind the user to reload **Semantic Explorer** on `chrome://extensions`.
 
 ## Repository layout
 

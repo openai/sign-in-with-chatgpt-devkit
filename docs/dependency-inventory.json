@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "package-lock.json",
   "lockfileVersion": 3,
-  "lockfileSha256": "65b5acab62c87f23fec305c4968f8b588a4b553d3815ce1b404ef0f36fcf14cf",
+  "lockfileSha256": "a27239cbdce3515e636cae3387904ec8ae9b2a933cd59c27b90a70b2cdeb43dd",
   "scope": "All lockfile entries, including workspaces and platform-specific optional dependencies. Declared licences are upstream metadata, not legal clearance. Full notice text is included for runtime dependencies, Vite, the Electron npm package, and bundled fonts.",
   "electronBinaryScope": "The Electron npm package MIT licence does not cover all code in an Electron/Chromium binary. Before distributing a packaged desktop application, preserve the licences shipped in that exact Electron distribution, including LICENSE and LICENSES.chromium.html, and review any additional bundled components.",
   "packages": [
@@ -98,7 +98,6 @@
       "cpu": [],
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@fontsource-variable/geist": "5.3.0",
         "@headless-tree/core": "1.8.1",
         "@headless-tree/react": "1.8.1",
         "@semantic-explorer/chatgpt": "0.0.0",
@@ -2112,28 +2111,6 @@
         {
           "path": "node_modules/@floating-ui/utils/LICENSE",
           "sha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce"
-        }
-      ]
-    },
-    {
-      "path": "node_modules/@fontsource-variable/geist",
-      "name": "@fontsource-variable/geist",
-      "version": "5.3.0",
-      "declaredLicense": "OFL-1.1",
-      "resolved": "https://registry.npmjs.org/@fontsource-variable/geist/-/geist-5.3.0.tgz",
-      "integrity": "sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==",
-      "workspaceLink": false,
-      "developmentOnly": false,
-      "optional": false,
-      "os": [],
-      "cpu": [],
-      "dependencies": {},
-      "optionalDependencies": {},
-      "peerDependencies": {},
-      "includedNoticeFiles": [
-        {
-          "path": "node_modules/@fontsource-variable/geist/LICENSE",
-          "sha256": "71609cbb5c78b5870d712eab73a31d76622635c6ed034ab5cee3b9ecbda8685f"
         }
       ]
     },

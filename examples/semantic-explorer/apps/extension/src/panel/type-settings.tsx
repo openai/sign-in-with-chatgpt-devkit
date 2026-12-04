@@ -13,7 +13,7 @@ import { RowSelect, SettingsGroup, SettingsRow } from "./settings-group"
 // Typefaces to pick without typing one. The value saved is the font-family list itself, the same
 // string a reader could type under Custom, so a preset is never more than a shortcut.
 const PRESETS = [
-  { family: "", name: "Default (Geist)" },
+  { family: "", name: "Default (Sans-serif)" },
   { family: "system-ui, sans-serif", name: "System" },
   { family: "ui-serif, Charter, Georgia, serif", name: "Serif" },
   { family: "ui-monospace, Menlo, monospace", name: "Monospace" },

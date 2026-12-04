@@ -4,7 +4,7 @@ Reading a long web page forces a choice: read everything from top to bottom, or 
 
 An OpenAI model writes the outline using your own ChatGPT plan through Sign in with ChatGPT. You don't configure an API key, and the project runs no server.
 
-Semantic Explorer is an independent open-source project. It isn't affiliated with or endorsed by OpenAI.
+Semantic Explorer is an open-source example in OpenAI's Sign in with ChatGPT DevKit.
 
 ## How it works
 
@@ -25,32 +25,20 @@ Think of a page as a nested tree of bullets, like an outliner (Roam or Workflowy
 
 The side panel never duplicates the page's raw prose. Instead, it acts as a live map where clicking any row jumps straight to the text on the page.
 
-## Install
+## Build and load in Chrome
 
-The extension isn't on the Chrome Web Store. Download the latest prebuilt zip from GitHub Releases (or build it from source) and load it as an unpacked extension in Chrome 120 or later.
-
-### Download the latest release
-
-1. Download [semantic-explorer.zip](https://github.com/CyrusNuevoDia/semantic-explorer/releases/latest/download/semantic-explorer.zip) and unzip it into a folder (for example, `semantic-explorer`).
-2. In Chrome, open `chrome://extensions`.
-3. Turn on **Developer mode** in the top right.
-4. Click **Load unpacked** and select the unzipped folder.
-5. Pin **Semantic Explorer** from Chrome's **Extensions** menu so it stays on your toolbar.
-
-### Set up with an AI agent
-
-If you use a coding agent, point it at this repository and ask it to set up the extension. The repository includes [AGENTS.md](AGENTS.md) with the commands to download and unzip the latest release (or build from source) and the Chrome load steps.
-
-### Build from source
-
-You need Chrome 120 or later and Node.js 22.12 or later. From the DevKit repository root:
+You need Chrome 120 or later and Node.js 22.12 or later. Clone the DevKit and build the extension:
 
 ```sh
+git clone https://github.com/openai/sign-in-with-chatgpt-devkit.git
+cd sign-in-with-chatgpt-devkit
 npm ci
 npm run build -w @semantic-explorer/extension
 ```
 
-Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select `examples/semantic-explorer/apps/extension/dist`.
+1. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select `examples/semantic-explorer/apps/extension/dist` in your checkout.
+3. Pin **Semantic Explorer** from Chrome's **Extensions** menu.
 
 After you rebuild the extension, click the reload button for **Semantic Explorer** on `chrome://extensions`.
 
@@ -205,4 +193,4 @@ Optional test environment variables:
 
 ## License
 
-Released under the [MIT License](LICENSE). Test fixtures in `apps/extension/e2e/fixtures` keep their own licenses; see [Test fixtures](apps/extension/e2e/fixtures/README.md).
+See the [upstream copyright and permission notice](THIRD_PARTY_NOTICES.md#semantic-explorer) for the vendored source. Test fixtures in `apps/extension/e2e/fixtures` keep their own licenses; see [Test fixtures](apps/extension/e2e/fixtures/README.md).

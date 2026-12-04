@@ -30,7 +30,7 @@ Use `@siwc/local` in your app's local Node.js process for sign-in and API reques
 
 ## Running the Semantic Explorer Chrome extension
 
-From the DevKit root, run `npm ci` and then `npm run build -w @semantic-explorer/extension`. In Chrome, open `chrome://extensions`, enable **Developer mode**, and load `examples/semantic-explorer/apps/extension/dist` as an unpacked extension. See the [Semantic Explorer README](examples/semantic-explorer) for sign-in and usage.
+Clone the DevKit, build the extension, and load it unpacked in Chrome. The [Semantic Explorer setup guide](examples/semantic-explorer#build-and-load-in-chrome) has the commands and the folder to select.
 
 ## Running the example Paste Perfect app with Sign in with ChatGPT
 
@@ -67,7 +67,7 @@ Open the local URL printed in your terminal.
 
 ## Licence
 
-OpenAI-authored code and documentation are licensed under the [Sign-in with ChatGPT DevKit Noncommercial License v1.0](LICENSE). Third-party fonts and dependencies retain their own licences; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [dependency inventory](docs/dependency-inventory.json). OpenAI trademarks remain subject to the [OpenAI brand guidelines](https://openai.com/brand/). Semantic Explorer retains its [MIT License](examples/semantic-explorer/LICENSE).
+OpenAI-authored code and documentation are licensed under the [Sign-in with ChatGPT DevKit Noncommercial License v1.0](LICENSE). Third-party fonts and dependencies retain their own licences; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [dependency inventory](docs/dependency-inventory.json). OpenAI trademarks remain subject to the [OpenAI brand guidelines](https://openai.com/brand/).
 
 Bundled Inter and Open Sans fonts include their licence files. SF Pro uses the system font on Apple platforms and falls back on other platforms.
 
