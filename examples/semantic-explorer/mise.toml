@@ -1,0 +1,3 @@
+[tools]
+just = "1.59"
+node = "24"

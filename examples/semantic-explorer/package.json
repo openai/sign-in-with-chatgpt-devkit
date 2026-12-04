@@ -1,0 +1,21 @@
+{
+  "name": "@semantic-explorer/monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build -w @semantic-explorer/extension",
+    "check": "ultracite check",
+    "fix": "ultracite fix",
+    "test": "vitest run --exclude \"**/e2e/**\"",
+    "typecheck": "npm run typecheck -w @semantic-explorer/extension -w @semantic-explorer/chatgpt -w @semantic-explorer/outline"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2",
+    "ultracite": "8.3.1",
+    "vitest": "^4.1.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@semantic-explorer/chatgpt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "openai": "7.64.0",
+    "zod": "4.6.7"
+  }
+}

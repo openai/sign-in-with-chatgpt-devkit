@@ -5,10 +5,12 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "examples/*"
+    "examples/*",
+    "examples/semantic-explorer/apps/*",
+    "examples/semantic-explorer/packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @siwc/local && npm run build -w @siwc/react && npm run build -w @siwc/paste-perfect && npm run build -w @siwc/component-gallery",
+    "build": "npm run build -w @siwc/local && npm run build -w @siwc/react && npm run build -w @siwc/paste-perfect && npm run build -w @siwc/component-gallery && npm run build -w @semantic-explorer/extension",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "npm run build && npm run start -w @siwc/paste-perfect",
     "start": "npm run start -w @siwc/paste-perfect",
@@ -16,7 +18,7 @@
     "dev:gallery": "npm run build -w @siwc/react && npm run dev -w @siwc/component-gallery",
     "licenses:generate": "node scripts/generate-third-party-notices.mjs",
     "licenses:check": "node scripts/generate-third-party-notices.mjs --check",
-    "test": "npm run build -w @siwc/local && node --experimental-strip-types --test packages/local/test/*.test.mjs examples/paste-perfect/test/*.test.mjs"
+    "test": "npm run build -w @siwc/local && node --experimental-strip-types --test packages/local/test/*.test.mjs examples/paste-perfect/test/*.test.mjs && npm test -w @semantic-explorer/monorepo"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["chrome", "node", "vite/client"]
+  },
+  "include": ["src", "e2e", "vite.config.ts"],
+  "exclude": ["e2e/fixtures"]
+}

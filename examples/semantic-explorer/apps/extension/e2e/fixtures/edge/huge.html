@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Huge</title>
+</head>
+<body>
+<main><h1>Huge</h1><div id="rows"></div></main>
+<script>
+const rows = []
+for (let row = 0; row < 120000; row += 1) {
+  rows.push("<p>Row " + row + "</p>")
+}
+document.getElementById("rows").innerHTML = rows.join("")
+</script>
+</body>
+</html>

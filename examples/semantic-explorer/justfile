@@ -1,0 +1,36 @@
+# Justfile – handy task runner (https://just.systems)
+
+set ignore-comments := true
+
+# Rebuild the extension into apps/extension/dist on every change.
+dev:
+  npm run dev -w @semantic-explorer/extension
+
+build:
+  npm run build
+
+# Zip the built extension for upload to the Chrome Web Store.
+package: build
+  cd apps/extension && rm -f semantic-explorer.zip && cd dist && zip -qr ../semantic-explorer.zip .
+
+fmt:
+  npx ultracite fix
+
+typecheck:
+  npm run typecheck
+
+test *args:
+  npm test -- {{args}}
+
+check: fmt
+  npx ultracite check
+  npm run typecheck
+  npm test
+
+# Browser tests against the built extension. Needs a saved sign-in (`npm run sign-in` in apps/extension) once for the live-model tests.
+e2e *args: build
+  npm run e2e -w @semantic-explorer/extension -- {{args}}
+
+# Speed benchmark against the fixture pages; prints p50 and worst per metric.
+bench *args: build
+  npm run bench -w @semantic-explorer/extension -- {{args}}

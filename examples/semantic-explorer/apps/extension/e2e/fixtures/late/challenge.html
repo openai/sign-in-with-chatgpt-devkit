@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Just a moment...</title>
+    <script src="article.js"></script>
+  </head>
+  <body>
+    <script>
+      // Stands in for a bot check in front of an article, shaped like Cloudflare's: the first
+      // visit in a tab shows the check, which passes after `?delay=` ms. It then loads the page
+      // again, and the article is served (as a site does once the check's cookie is set), or with
+      // `?swap` it replaces itself in place, with no new document.
+      const params = new URLSearchParams(location.search)
+      const showArticle = () => {
+        document.title = "Mills that ran on the tide"
+        document.body.innerHTML = window.oszArticle
+      }
+      if (sessionStorage.getItem("osz-check-passed") === null) {
+        document.body.innerHTML = `
+          <div class="main-wrapper" role="main">
+            <h1>fixtures.example</h1>
+            <h2>Performing security verification</h2>
+            <p>This website uses a security service to protect against malicious bots. This page is
+            displayed while the website verifies you are not a bot.</p>
+            <p>Ray ID: 0123456789abcdef</p>
+          </div>`
+        const marker = document.createElement("script")
+        marker.src = "/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=0123456789abcdef"
+        document.head.append(marker)
+        setTimeout(
+          () => {
+            if (params.has("swap")) {
+              marker.remove()
+              showArticle()
+            } else {
+              sessionStorage.setItem("osz-check-passed", "1")
+              location.reload()
+            }
+          },
+          Number(params.get("delay") ?? 4000)
+        )
+      } else {
+        showArticle()
+      }
+    </script>
+  </body>
+</html>

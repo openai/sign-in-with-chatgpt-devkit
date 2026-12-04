@@ -1,0 +1,14 @@
+<!doctype html>
+<title>Night watch</title>
+<style>section { height: 200vh }</style>
+<main>
+  <section><p>Night falls.</p></section>
+  <section><p>The watch begins.</p></section>
+  <section><p id="entry">Dawn arrives.</p></section>
+</main>
+<script>
+  window.addEventListener("scroll", () => {
+    document.getElementById("entry").textContent = "The watch is over."
+    document.title = "Updated"
+  }, { once: true })
+</script>
